@@ -1,0 +1,236 @@
+// ============================================================
+//  NJ Global Trade — Schéma de base de données
+//  PostgreSQL (Neon) — champs bilingues suffixés Fr / En
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // connexion poolée Neon (-pooler)
+  directUrl = env("DIRECT_URL") // connexion directe (migrations)
+}
+
+// ---------- Utilisateurs du dashboard ----------
+
+enum Role {
+  ADMIN // tout, y compris utilisateurs & paramètres
+  EDITOR // contenus + demandes
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String // hash bcrypt
+  role      Role      @default(EDITOR)
+  active    Boolean   @default(true)
+  lastLogin DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  devisAssigned DevisRequest[] @relation("AssignedDevis")
+}
+
+// ---------- Services / pôles ----------
+
+enum ServiceStatus {
+  ACTIVE // opérationnel (ex: Sourcing)
+  DEVELOPING // en développement (badge "En développement")
+  FUTURE // vision, pas de page détail
+}
+
+model Service {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  icon      String        @default("package") // nom d'icône lucide-react
+  status    ServiceStatus @default(ACTIVE)
+  hasPage   Boolean       @default(true) // page détail /services/[slug] active ?
+  titleFr   String
+  titleEn   String
+  shortFr   String // phrase courte (carte d'accueil)
+  shortEn   String
+  // Contenu page détail (Markdown) : intro, problème client, services, bénéfices
+  contentFr String        @default("") @db.Text
+  contentEn String        @default("") @db.Text
+  image     String?
+  order     Int           @default(0)
+  published Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  realisations Realisation[]
+  devis        DevisRequest[]
+}
+
+// ---------- Réalisations / projets ----------
+
+model Realisation {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  titleFr       String
+  titleEn       String
+  location      String // ex: "Douala, Cameroun"
+  excerptFr     String   @default("")
+  excerptEn     String   @default("")
+  descriptionFr String   @default("") @db.Text
+  descriptionEn String   @default("") @db.Text
+  coverImage    String
+  date          DateTime @default(now())
+  featured      Boolean  @default(false) // affichée sur l'accueil
+  published     Boolean  @default(true)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  serviceId String?
+  service   Service?           @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  images    RealisationImage[]
+
+  @@index([published, featured])
+}
+
+model RealisationImage {
+  id            String      @id @default(cuid())
+  url           String
+  alt           String      @default("")
+  order         Int         @default(0)
+  realisationId String
+  realisation   Realisation @relation(fields: [realisationId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Contenus éditables ----------
+
+model ProcessStep {
+  id            String @id @default(cuid())
+  number        Int    @unique
+  titleFr       String
+  titleEn       String
+  descriptionFr String
+  descriptionEn String
+}
+
+model Faq {
+  id         String   @id @default(cuid())
+  questionFr String
+  questionEn String
+  answerFr   String   @db.Text
+  answerEn   String   @db.Text
+  order      Int      @default(0)
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Office {
+  id        String  @id @default(cuid())
+  city      String // "Guangzhou"
+  country   String // "Chine"
+  countryEn String // "China"
+  address   String  @db.Text
+  phone     String?
+  whatsapp  String?
+  isMain    Boolean @default(false) // bureau affiché en premier
+  order     Int     @default(0)
+  published Boolean @default(true)
+}
+
+// Paramètres globaux (ligne unique id = "default")
+model SiteSettings {
+  id          String   @id @default("default")
+  siteName    String   @default("NJ Global Trade")
+  email       String
+  phone       String
+  whatsapp    String // numéro international sans espaces, ex: 8615751409020
+  hoursFr     String
+  hoursEn     String
+  facebook    String?
+  instagram   String?
+  linkedin    String?
+  tiktok      String?
+  youtube     String?
+  // Email qui reçoit les notifications (devis, messages)
+  notifyEmail String
+  updatedAt   DateTime @updatedAt
+}
+
+// ---------- Demandes entrantes ----------
+
+enum DevisStatus {
+  NEW // Nouveau
+  IN_REVIEW // En étude
+  QUOTE_SENT // Devis envoyé
+  WON // Accepté
+  LOST // Refusé / sans suite
+}
+
+model DevisRequest {
+  id            String      @id @default(cuid())
+  reference     String      @unique // ex: NJ-2612-0001
+  name          String
+  company       String?
+  email         String
+  whatsapp      String
+  country       String
+  product       String // produit(s) recherché(s) / besoin en une phrase
+  quantity      String?
+  budget        String?
+  destination   String?
+  details       String?     @db.Text
+  attachmentUrl String?
+  locale        String      @default("fr")
+  // Demande "qualifiée" : pays renseigné + besoin décrit (>= 15 mots)
+  qualified     Boolean     @default(false)
+  status        DevisStatus @default(NEW)
+  internalNotes String?     @db.Text
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  serviceId    String?
+  service      Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  assignedToId String?
+  assignedTo   User?    @relation("AssignedDevis", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  country   String?
+  message   String        @db.Text
+  locale    String        @default("fr")
+  status    MessageStatus @default(NEW)
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  locale    String   @default("fr")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// Compteur d'événements simples (clics WhatsApp, etc.) pour le dashboard
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  type      String // "whatsapp_click", "devis_submit", ...
+  path      String?
+  locale    String?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+}

@@ -1,0 +1,124 @@
+{
+  "Metadata": {
+    "title": "NJ Global Trade — Votre portail vers la Chine",
+    "description": "Sourcing, achats sécurisés et logistique de la Chine vers l'Afrique. NJ Global Trade recherche vos fournisseurs en Chine et achemine vos marchandises jusqu'à destination."
+  },
+  "Nav": {
+    "home": "Accueil",
+    "about": "À propos",
+    "services": "Services",
+    "realisations": "Réalisations",
+    "faq": "FAQ",
+    "contact": "Contacts",
+    "quote": "Demander un devis",
+    "menu": "Menu",
+    "close": "Fermer"
+  },
+  "Hero": {
+    "title": "Votre portail vers la Chine ...",
+    "subtitle": "Nous recherchons vos fournisseurs en Chine, sécurisons vos achats et organisons l'acheminement de vos marchandises jusqu'à destination.",
+    "badge": "Renforcez votre présence en Chine",
+    "cta": "Contactez-nous",
+    "transportTitle": "Transport fiable et sécurisé",
+    "transportText": "Transport par voie maritime, aérienne et terrestre"
+  },
+  "Pillars": {
+    "field": "Présence sur le terrain",
+    "expertise": "Expertise",
+    "support": "Accompagnement"
+  },
+  "About": {
+    "title": "Qui sommes-nous ?",
+    "intro": "NJ Global accompagne les entreprises et porteurs de projets dans leurs achats, leur sourcing et leur acheminement de marchandises de la Chine vers l'Afrique.",
+    "missionLabel": "Notre mission",
+    "missionTitle": "Simplifier l'accès aux opportunités d'approvisionnement en Chine.",
+    "missionText": "Nous rendons les opérations plus lisibles, plus structurées et plus proches du terrain.",
+    "visionLabel": "Ce que nous visons",
+    "visionTitle": "Construire un pont durable entre les marchés chinois et africains.",
+    "visionText": "Une relation de confiance basée sur la clarté, la proximité et le suivi.",
+    "diffTitle": "Comment faisons-nous la différence ?",
+    "diff1Title": "Une expertise réelle",
+    "diff1Text": "Une connaissance directe du terrain, côté fournisseur comme côté logistique.",
+    "diff2Title": "Une proximité avec vous",
+    "diff2Text": "Un interlocuteur qui comprend votre contexte et vos objectifs.",
+    "diff3Title": "Un suivi optimisé",
+    "diff3Text": "Une information claire à chaque étape de l'opération."
+  },
+  "Services": {
+    "title": "Ce que nous prenons en charge",
+    "subtitle": "Cinq façons de vous accompagner, de la Chine à l'Afrique.",
+    "badge": "Chaque pilier répond à une fonction commerciale précise",
+    "more": "En savoir plus",
+    "back": "Tous les services"
+  },
+  "Process": {
+    "title": "Comment nous traitons votre besoin",
+    "subtitle": "Un parcours fait sur mesure pour la satisfaction de vos besoins"
+  },
+  "World": {
+    "title": "Tous connectés à travers le monde",
+    "text": "Nous vous offrons une fenêtre vers la Chine pour vos activités",
+    "sub": "Vos produits chinois, en route vers l'Afrique"
+  },
+  "Realisations": {
+    "title": "Qu'avons-nous réalisé ?",
+    "subtitle": "Déjà plusieurs réalisations à notre actif",
+    "more": "Voir plus",
+    "back": "Toutes les réalisations",
+    "empty": "Aucune réalisation pour le moment."
+  },
+  "Cta": {
+    "title": "Prêt à être notre prochaine réalisation ?",
+    "text": "Parlez-nous de votre projet",
+    "button": "Contactez-nous"
+  },
+  "Faq": {
+    "title": "Vous vous demandez peut-être",
+    "subtitle": "Les premières réponses à vos questions."
+  },
+  "Contact": {
+    "title": "Comment nous contacter",
+    "formTitle": "Laissez-nous un message",
+    "address": "Adresse",
+    "phone": "Téléphone",
+    "email": "Email",
+    "hours": "Horaire",
+    "agency": "Notre agence",
+    "name": "Nom",
+    "country": "De quel pays nous contactez-vous ?",
+    "countryPlaceholder": "Sélectionner votre pays",
+    "message": "Message",
+    "send": "Envoyer",
+    "sending": "Envoi...",
+    "success": "Merci ! Votre message a bien été envoyé. Nous vous répondons très vite.",
+    "error": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "Devis": {
+    "title": "Demander un devis",
+    "subtitle": "Décrivez votre besoin, nous revenons vers vous avec une proposition claire.",
+    "company": "Entreprise (optionnel)",
+    "service": "Service concerné",
+    "product": "Produit(s) recherché(s)",
+    "quantity": "Quantité estimée",
+    "budget": "Budget estimé (optionnel)",
+    "destination": "Ville / pays de destination",
+    "details": "Détails supplémentaires",
+    "send": "Envoyer ma demande",
+    "success": "Votre demande de devis a bien été reçue. Un conseiller vous contacte sous 24 à 48 h."
+  },
+  "Footer": {
+    "navigation": "Navigation",
+    "services": "Services",
+    "news": "Nouvelles",
+    "newsText": "Soyez notifié des nouveautés de notre activité",
+    "newsPlaceholder": "Votre email",
+    "subscribe": "Souscrire",
+    "subscribed": "Merci, vous êtes inscrit !",
+    "rights": "Tous droits réservés."
+  },
+  "Validation": {
+    "required": "Ce champ est obligatoire",
+    "email": "Adresse email invalide",
+    "min": "Trop court"
+  }
+}
