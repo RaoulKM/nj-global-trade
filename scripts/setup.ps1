@@ -19,7 +19,8 @@ if ($procs) { $procs | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -Er
 
 $r1 = Step "1/5 Diagnostic + liberation du verrou" "npm run db:check -- --unlock"
 $env:PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK = "1"
-$r2 = Step "2/5 Migration (colonnes WeChat, zones...)" "npx prisma migrate dev --name wechat_zones"
+$r2 = Step "2/5 Migration de la base (applique les migrations en attente)" "npx prisma migrate deploy"
+$null = Step "Client Prisma" "npx prisma generate"
 $r3 = Step "3/5 Seed (contenu + exemples)" "npm run db:seed:demo"
 Remove-Item -Recurse -Force .next -ErrorAction SilentlyContinue
 $r4 = Step "4/5 Build de production" "npm run build"

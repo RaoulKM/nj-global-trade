@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-// Le domaine du dashboard doit être défini dans le .env
+// Le domaine du dashboard se règle dans les variables d'environnement (ADMIN_URL).
+// S'il manque, le site public se construit quand même : seul le dashboard est désactivé.
 if (!process.env.ADMIN_URL) {
-  throw new Error(
-    '❌ ADMIN_URL manquant dans le .env (ex: ADMIN_URL="http://admin.localhost:3000")',
+  console.warn(
+    '⚠ ADMIN_URL manquant (ex: ADMIN_URL="https://admin.njglobaltrade.com") — le site public fonctionne, le dashboard est désactivé.',
   );
 }
 

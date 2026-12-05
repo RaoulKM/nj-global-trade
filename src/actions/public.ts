@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { notifyNewDevis, notifyNewMessage } from "@/lib/notify";
 import {
   contactSchema,
   devisSchema,
@@ -13,7 +15,8 @@ import {
 
 /**
  * Actions serveur des formulaires publics.
- * Les emails de notification (Resend) seront branchés à l'étape 3.
+ * Les emails (équipe + accusé de réception client) partent après la réponse,
+ * pour que le visiteur n'attende jamais l'envoi.
  */
 
 // Référence lisible : NJ-2612-K4F9
@@ -47,7 +50,8 @@ export async function submitDevis(input: DevisInput, locale?: string): Promise<A
     // Collision très improbable, mais on retente une fois
     if (await prisma.devisRequest.findUnique({ where: { reference } })) reference = makeReference();
 
-    await prisma.devisRequest.create({
+    const devis = await prisma.devisRequest.create({
+      include: { service: { select: { titleFr: true } } },
       data: {
         reference,
         name: data.name,
@@ -66,6 +70,7 @@ export async function submitDevis(input: DevisInput, locale?: string): Promise<A
       },
     });
     await prisma.analyticsEvent.create({ data: { type: "devis_submit" } }).catch(() => {});
+    after(() => notifyNewDevis(devis).catch((e) => console.error("[notifyNewDevis]", e)));
     return { ok: true, reference };
   } catch (e) {
     console.error("[submitDevis]", e);
@@ -80,7 +85,7 @@ export async function submitContact(input: ContactInput, locale?: string): Promi
   if (data.website) return { ok: true };
 
   try {
-    await prisma.contactMessage.create({
+    const message = await prisma.contactMessage.create({
       data: {
         name: data.name,
         email: data.email,
@@ -90,6 +95,7 @@ export async function submitContact(input: ContactInput, locale?: string): Promi
         locale: cleanLocale(locale),
       },
     });
+    after(() => notifyNewMessage(message).catch((e) => console.error("[notifyNewMessage]", e)));
     return { ok: true };
   } catch (e) {
     console.error("[submitContact]", e);

@@ -18,6 +18,7 @@
   --color-brand-900: #292202;
 
   /* Vermillon — couleur de rupture (sceau chinois, signalétique portuaire) */
+  --color-cinnabar-50: #fdeeeb; /* fond des alertes (dashboard) */
   --color-cinnabar-400: #f05a3c; /* texte sur fond noir (5,9:1) */
   --color-cinnabar-500: #e2412e; /* aplats, sceau, pastilles */
   --color-cinnabar-700: #c8321f; /* texte sur fond clair (5,3:1) */

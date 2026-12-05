@@ -1,0 +1,169 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { CheckCircle2, Mail, MessageCircle, Paperclip, PencilLine, RefreshCw, StickyNote, Trash2, UserCheck } from "lucide-react";
+import { deleteDevisAction } from "@/actions/admin/devis";
+import { ConfirmAction } from "@/components/admin/Confirm";
+import { DevisNoteForm, DevisReply, DevisStatusForm } from "@/components/admin/DevisPanels";
+import { Badge, Card, CardHeader, PageHeader, dateFr, relativeFr } from "@/components/admin/ui";
+import { DEVIS_STATUS, DEVIS_STATUS_KEYS } from "@/lib/admin/labels";
+import { requireUser } from "@/lib/admin/session";
+import { allTemplates } from "@/lib/admin/templates";
+import { prisma } from "@/lib/prisma";
+
+export const metadata: Metadata = { title: "Demande de devis" };
+
+const ACTIVITY_ICON = { status: RefreshCw, assign: UserCheck, note: StickyNote, email: Mail, whatsapp: MessageCircle } as const;
+
+export default async function DevisDetail({ params }: { params: Promise<{ id: string }> }) {
+  const me = await requireUser();
+  const { id } = await params;
+  const [d, users] = await Promise.all([
+    prisma.devisRequest.findUnique({
+      where: { id },
+      include: {
+        service: { select: { titleFr: true } },
+        activities: { orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
+      },
+    }),
+    prisma.user.findMany({ where: { active: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+  ]);
+  if (!d) notFound();
+
+  const templates = allTemplates(d.locale, { name: d.name.split(" ")[0], reference: d.reference, product: d.product, sender: me.name });
+  const rows: [string, string | null][] = [
+    ["Besoin", d.product],
+    ["Pôle", d.service?.titleFr ?? null],
+    ["Quantité", d.quantity],
+    ["Budget", d.budget],
+    ["Destination", d.destination],
+    ["Pays du client", d.country],
+    ["Entreprise", d.company],
+    ["Langue", d.locale === "en" ? "Anglais" : "Français"],
+  ];
+
+  return (
+    <>
+      <PageHeader
+        back={{ href: "/devis", label: "Toutes les demandes" }}
+        title={d.name}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-sm font-bold text-ink">{d.reference}</span>
+            <Badge tone={DEVIS_STATUS[d.status].tone}>{DEVIS_STATUS[d.status].label}</Badge>
+            {d.qualified ? <Badge tone="green">Qualifiée</Badge> : <Badge tone="gold">À compléter</Badge>}
+            <span className="text-sm text-ink/65">reçue le {dateFr(d.createdAt)}</span>
+          </span>
+        }
+        actions={
+          me.role === "ADMIN" ? (
+            <ConfirmAction
+              action={deleteDevisAction}
+              hidden={{ id: d.id }}
+              variant="ghost"
+              icon={<Trash2 className="size-4" aria-hidden />}
+              label="Supprimer"
+              title="Supprimer cette demande ?"
+              text={`La demande ${d.reference} et son historique seront définitivement supprimés.`}
+            />
+          ) : undefined
+        }
+      />
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader title="Demande du client" />
+            <dl className="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
+              {rows.filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className={k === "Besoin" ? "sm:col-span-2" : undefined}>
+                  <dt className="text-xs font-bold uppercase tracking-wider text-ink/65">{k}</dt>
+                  <dd className="mt-1 text-[15px] text-ink">{v}</dd>
+                </div>
+              ))}
+              {d.details && (
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-ink/65">Détails</dt>
+                  <dd className="mt-1 whitespace-pre-wrap rounded-xl bg-neutral-50 p-4 text-[15px] leading-relaxed text-ink">{d.details}</dd>
+                </div>
+              )}
+              {d.attachmentUrl && (
+                <div className="sm:col-span-2">
+                  <a href={d.attachmentUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-bold text-brand-700 hover:underline">
+                    <Paperclip className="size-4" aria-hidden /> Voir la pièce jointe
+                  </a>
+                </div>
+              )}
+            </dl>
+          </Card>
+
+          <Card>
+            <CardHeader title="Répondre au client" description="Un modèle est déjà rempli avec son nom, sa référence et son besoin." />
+            <div className="p-5">
+              <DevisReply id={d.id} email={d.email} whatsapp={d.whatsapp} templates={templates} locale={d.locale} />
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader title="Historique" description="Changements, notes internes et réponses envoyées." />
+            <div className="p-5">
+              <DevisNoteForm id={d.id} />
+              <ol className="mt-6 space-y-5 border-l-2 border-ink/10 pl-5">
+                {d.activities.map((a) => {
+                  const Icon = ACTIVITY_ICON[a.type as keyof typeof ACTIVITY_ICON] ?? PencilLine;
+                  return (
+                    <li key={a.id} className="relative">
+                      <span className="absolute -left-[31px] top-0 flex size-5 items-center justify-center rounded-full bg-white ring-2 ring-ink/10">
+                        <Icon className="size-3 text-ink/65" aria-hidden />
+                      </span>
+                      <p className="text-xs text-ink/65">
+                        <span className="font-bold text-ink/70">{a.user?.name ?? "Système"}</span> · {relativeFr(a.createdAt)}
+                      </p>
+                      <p className={`mt-1 whitespace-pre-wrap text-sm ${a.type === "note" ? "rounded-xl bg-brand-50 p-3 text-ink" : "text-ink/80"}`}>{a.message}</p>
+                    </li>
+                  );
+                })}
+                <li className="relative">
+                  <span className="absolute -left-[31px] top-0 flex size-5 items-center justify-center rounded-full bg-brand-500">
+                    <CheckCircle2 className="size-3 text-ink" aria-hidden />
+                  </span>
+                  <p className="text-xs text-ink/65">{dateFr(d.createdAt)}</p>
+                  <p className="mt-1 text-sm text-ink/80">Demande reçue depuis le site ({d.locale === "en" ? "version anglaise" : "version française"}).</p>
+                </li>
+              </ol>
+            </div>
+          </Card>
+        </div>
+
+        <aside className="space-y-6">
+          <Card>
+            <CardHeader title="Contact" />
+            <div className="space-y-3 p-5 text-[15px]">
+              <a href={`https://wa.me/${d.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl bg-[#0e7a5f]/10 px-3 py-2.5 font-bold text-[#0b664f] hover:bg-[#0e7a5f]/15">
+                <MessageCircle className="size-5" aria-hidden /> {d.whatsapp}
+              </a>
+              {d.email ? (
+                <a href={`mailto:${d.email}?subject=${encodeURIComponent(`Votre demande ${d.reference}`)}`} className="flex items-center gap-3 rounded-xl bg-ink/5 px-3 py-2.5 font-bold text-ink hover:bg-ink/10 break-all">
+                  <Mail className="size-5 shrink-0" aria-hidden /> {d.email}
+                </a>
+              ) : (
+                <p className="text-sm text-ink/65">Pas d&apos;email renseigné.</p>
+              )}
+            </div>
+          </Card>
+          <Card>
+            <CardHeader title="Suivi" />
+            <div className="p-5">
+              <DevisStatusForm
+                id={d.id}
+                status={d.status}
+                assignedToId={d.assignedToId}
+                statuses={DEVIS_STATUS_KEYS.map((k) => ({ value: k, label: DEVIS_STATUS[k].label }))}
+                users={users.map((u) => ({ value: u.id, label: u.id === me.id ? `${u.name} (moi)` : u.name }))}
+              />
+            </div>
+          </Card>
+        </aside>
+      </div>
+    </>
+  );
+}

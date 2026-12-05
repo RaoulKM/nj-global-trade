@@ -28,10 +28,28 @@ model User {
   role      Role      @default(EDITOR)
   active    Boolean   @default(true)
   lastLogin DateTime?
+  // Protection contre les essais de mot de passe : compte bloqué 15 min après 5 échecs
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  devisAssigned DevisRequest[] @relation("AssignedDevis")
+  devisAssigned DevisRequest[]       @relation("AssignedDevis")
+  resetTokens   PasswordResetToken[]
+  activities    DevisActivity[]
+}
+
+// Lien "mot de passe oublié" : seul le hash du jeton est stocké, valable 1 h, utilisable une fois
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 // ---------- Services / pôles ----------
@@ -216,7 +234,23 @@ model DevisRequest {
   assignedToId String?
   assignedTo   User?    @relation("AssignedDevis", fields: [assignedToId], references: [id], onDelete: SetNull)
 
+  activities DevisActivity[]
+
   @@index([status, createdAt])
+}
+
+// Historique d'une demande de devis : changements de statut, notes, emails envoyés au client
+model DevisActivity {
+  id        String       @id @default(cuid())
+  devisId   String
+  devis     DevisRequest @relation(fields: [devisId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type      String // "status" | "note" | "email" | "assign" | "whatsapp"
+  message   String       @db.Text
+  createdAt DateTime     @default(now())
+
+  @@index([devisId, createdAt])
 }
 
 enum MessageStatus {

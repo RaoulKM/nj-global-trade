@@ -44,7 +44,8 @@ Le dashboard (sous-domaine `admin.`) est déjà routé ; il sera développé à 
 | `NEXT_PUBLIC_SITE_URL` | `https://njglobaltrade.com` (sans `/` final) | ✅ |
 | `ADMIN_URL` | `https://admin.njglobaltrade.com` | ✅ (le build échoue sans) |
 | `AUTH_SECRET` | généré avec `npx auth secret` (une valeur **différente** du local) | ✅ (dashboard) |
-| `RESEND_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL` | voir `.env.example` | emails (étape 3) |
+| `RESEND_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL` | voir `.env.example` | ✅ pour les emails (notifications, réponses, mot de passe oublié) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | compte Cloudinary gratuit | conseillé (téléverser des images) |
 | `NEXT_PUBLIC_MAP_TILES`, `NEXT_PUBLIC_ROUTING_URL` | facultatif (carte / itinéraire) | ❌ |
 
 `ADMIN_EMAIL` / `ADMIN_PASSWORD` ne servent qu'au *seed* : inutile de les mettre sur Vercel.
@@ -99,7 +100,25 @@ Le certificat HTTPS est automatique (quelques minutes à quelques heures selon l
 
 ---
 
-## 6. Contenu à finaliser avant l'ouverture
+## 6. Dashboard (admin)
+
+1. Ouvrez l'adresse de `ADMIN_URL` (ex : `https://admin.njglobaltrade.com`) et connectez-vous avec
+   `ADMIN_EMAIL` / `ADMIN_PASSWORD` du seed.
+2. **Mon compte** → changez immédiatement ce mot de passe.
+3. **Paramètres** → vérifiez l'email des notifications, les réseaux sociaux, WeChat.
+4. **Utilisateurs** → invitez l'équipe (chacun reçoit un lien pour choisir son mot de passe).
+5. **Emails** : sur resend.com, ajoutez et vérifiez votre domaine (enregistrements DNS fournis),
+   créez une clé API, puis renseignez `RESEND_API_KEY` et `MAIL_FROM` sur Vercel et redéployez.
+   Testez : une demande de devis depuis le site → email reçu par l'équipe + accusé de réception au client.
+6. **Images** : sur cloudinary.com (gratuit), copiez Cloud name / API key / API secret dans Vercel.
+
+Sécurité intégrée : session de 8 h, compte bloqué 15 min après 5 mots de passe erronés,
+lien de réinitialisation valable 1 h (48 h pour une invitation) et utilisable une seule fois,
+rôles Administrateur / Éditeur, dashboard jamais indexé par Google.
+
+---
+
+## 7. Contenu à finaliser avant l'ouverture
 
 - [ ] Mentions légales et politique de confidentialité : remplacer les `[À COMPLÉTER]`
       (forme juridique, RCCM, directeur de publication, durées de conservation).

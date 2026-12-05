@@ -1,27 +1,25 @@
-import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Big_Shoulders, Manrope } from "next/font/google";
 import "../globals.css";
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-});
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const shoulders = Big_Shoulders({ subsets: ["latin"], variable: "--font-shoulders", display: "swap", adjustFontFallback: false });
 
 export const metadata: Metadata = {
-  title: { default: "Dashboard", template: "%s | NJ Global Admin" },
+  title: { default: "Dashboard", template: "%s · NJ Global Admin" },
   robots: { index: false, follow: false },
 };
 
+export const viewport: Viewport = { themeColor: "#0a0a0a" };
+
 /**
- * Layout racine du dashboard (servi sur admin.njglobaltrade.com).
- * Les liens internes du dashboard s'écrivent SANS le préfixe /admin :
- *   <Link href="/devis">  →  admin.njglobaltrade.com/devis
+ * Layout racine du dashboard (servi sur ADMIN_URL, ex: admin.njglobaltrade.com).
+ * Les liens internes s'écrivent SANS le préfixe /admin : <Link href="/devis"> → admin.xxx.com/devis
  */
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={manrope.variable}>
-      <body className="bg-neutral-50">{children}</body>
+    <html lang="fr" className={`${manrope.variable} ${shoulders.variable}`}>
+      <body className="min-h-screen bg-[#f6f5f1] font-sans text-ink antialiased">{children}</body>
     </html>
   );
 }
