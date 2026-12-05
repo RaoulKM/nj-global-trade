@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Inbox, Mail, MessageCircle, Sparkles, Trophy } from "lucide-react";
 import { Kpi } from "@/components/admin/Kpi";
-import { Avatar, Badge, ButtonLink, Card, CardHeader, countryLabel, firstName, relativeFr, waitingFr } from "@/components/admin/ui";
-import { DEVIS_STATUS, DEVIS_STATUS_KEYS } from "@/lib/admin/labels";
+import { Funnel } from "@/components/admin/Funnel";
+import { TrendLine } from "@/components/admin/TrendLine";
+import { Avatar, ButtonLink, Card, CardHeader, countryLabel, firstName, relativeFr, waitingFr } from "@/components/admin/ui";
+import { DEVIS_STATUS_KEYS } from "@/lib/admin/labels";
 import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
@@ -138,13 +140,12 @@ export async function Overview({ searchParams }: { searchParams: Promise<{ inter
     const count = weekly.filter((w) => w.createdAt.getTime() >= start && w.createdAt.getTime() < start + 7 * DAY).length;
     return { start: new Date(start), count };
   });
-  const maxWeek = Math.max(1, ...weeks.map((w) => w.count));
   const thisWeek = weeks[11].count;
   const topCountries = countries
     .map((c) => ({ name: countryLabel(c.country) || "Non précisé", n: c._count._all }))
     .sort((a, b) => b.n - a.n)
     .slice(0, 5);
-  const maxCountry = Math.max(1, ...topCountries.map((c) => c.n));
+  const countryTotal = Math.max(1, countries.reduce((t, c) => t + c._count._all, 0));
 
   // ---- Salutation ----
   const hour = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hourCycle: "h23", timeZone: TZ }).format(new Date()));
@@ -311,17 +312,7 @@ export async function Overview({ searchParams }: { searchParams: Promise<{ inter
               }
             />
             <div className="px-5 pb-5 pt-2">
-              <div className="flex h-36 items-end gap-2" role="img" aria-label={`Demandes par semaine sur 12 semaines : ${weeks.map((w) => w.count).join(", ")}`}>
-                {weeks.map((w, i) => (
-                  <div key={i} className="group relative flex h-full flex-1 flex-col items-center justify-end">
-                    <span className="mb-1 text-[11px] font-bold text-ink/60 opacity-0 transition group-hover:opacity-100">{w.count}</span>
-                    <span
-                      className={cn("w-full max-w-12", i === weeks.length - 1 ? "bg-brand-500" : "bg-[#ece5d4] group-hover:bg-[#ddd3bc]", "rounded-b-[4px] rounded-t-[10px]")}
-                      style={{ height: `${Math.max(6, (w.count / maxWeek) * 100)}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
+              <TrendLine points={weeks.map((w) => ({ label: `Semaine du ${w.start.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: TZ })}`, count: w.count }))} />
               <div className="mt-2 flex justify-between text-[12px] text-ink/65">
                 <span>il y a 3 mois</span>
                 <span className="font-semibold text-ink/70">cette semaine</span>
@@ -362,28 +353,26 @@ export async function Overview({ searchParams }: { searchParams: Promise<{ inter
 
           {/* ---------- Où en sont les devis ---------- */}
           <Card>
-            <CardHeader title="Où en sont vos devis" description={`${totalPipeline} demande${totalPipeline > 1 ? "s" : ""} suivie${totalPipeline > 1 ? "s" : ""} depuis le début`} />
+            <CardHeader title="De la demande au contrat" description="Combien de demandes deviennent des ventes, depuis le début. Le % montre la part qui passe à l’étape suivante." />
             <div className="px-5 pb-5 pt-1">
-              {totalPipeline > 0 && (
-                <div className="mb-4 flex h-2.5 gap-1 overflow-hidden" aria-hidden>
-                  {DEVIS_STATUS_KEYS.map((k) => {
-                    const n = byStatus[k] ?? 0;
-                    if (!n) return null;
-                    const color = { NEW: "bg-cinnabar-500", IN_REVIEW: "bg-brand-500", QUOTE_SENT: "bg-sky-500", WON: "bg-emerald-500", LOST: "bg-ink/20" }[k];
-                    return <span key={k} className={cn(color, "rounded-full")} style={{ width: `${(n / totalPipeline) * 100}%` }} />;
-                  })}
-                </div>
-              )}
-              <ul className="-mx-2 space-y-0.5">
-                {DEVIS_STATUS_KEYS.map((k) => (
-                  <li key={k}>
-                    <Link href={`/devis?statut=${k}`} className="flex min-h-10 items-center justify-between rounded-xl px-2 hover:bg-[#faf6ec]">
-                      <Badge tone={DEVIS_STATUS[k].tone}>{DEVIS_STATUS[k].label}</Badge>
-                      <span className="font-bold tabular-nums text-ink">{byStatus[k] ?? 0}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <Funnel
+                stages={[
+                  { label: "Demandes reçues", value: totalPipeline, color: "#fbeba0", href: "/devis" },
+                  { label: "Prises en charge", value: totalPipeline - (byStatus.NEW ?? 0), color: "#f7cf27", href: "/devis?statut=IN_REVIEW" },
+                  { label: "Devis envoyés", value: (byStatus.QUOTE_SENT ?? 0) + (byStatus.WON ?? 0), color: "#e0b20a", href: "/devis?statut=QUOTE_SENT" },
+                  { label: "Gagnés", value: byStatus.WON ?? 0, color: "#10b981", href: "/devis?statut=WON" },
+                ]}
+              />
+              <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink/70">
+                <Link href="/devis?statut=NEW" className="font-semibold hover:underline">
+                  <span className="mr-1.5 inline-block size-2 rounded-full bg-cinnabar-500 align-middle" aria-hidden />
+                  {byStatus.NEW ?? 0} pas encore ouverte{(byStatus.NEW ?? 0) > 1 ? "s" : ""}
+                </Link>
+                <Link href="/devis?statut=LOST" className="font-semibold hover:underline">
+                  <span className="mr-1.5 inline-block size-2 rounded-full bg-ink/30 align-middle" aria-hidden />
+                  {byStatus.LOST ?? 0} sans suite
+                </Link>
+              </p>
             </div>
           </Card>
 
@@ -391,16 +380,15 @@ export async function Overview({ searchParams }: { searchParams: Promise<{ inter
           {topCountries.length > 0 && (
             <Card>
               <CardHeader title="D'où viennent vos clients" description="Demandes de devis des 3 derniers mois" />
-              <ul className="space-y-3 px-5 pb-5 pt-1">
-                {topCountries.map((c) => (
-                  <li key={c.name}>
-                    <div className="mb-1 flex justify-between text-[14px]">
-                      <span className="font-semibold text-ink">{c.name}</span>
-                      <span className="tabular-nums text-ink/65">{c.n}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-[#f3eee3]" aria-hidden>
-                      <div className="h-2 rounded-full bg-brand-500" style={{ width: `${(c.n / maxCountry) * 100}%` }} />
-                    </div>
+              <ul className="px-2 pb-3">
+                {topCountries.map((c, i) => (
+                  <li key={c.name} className="flex items-center gap-3 rounded-2xl px-3 py-2.5">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f3eee3] text-[13px] font-extrabold text-ink/70">{i + 1}</span>
+                    <span className="flex-1 font-semibold text-ink">{c.name}</span>
+                    <span className="text-[14px] text-ink/65">
+                      {c.n} demande{c.n > 1 ? "s" : ""}
+                    </span>
+                    <span className="w-14 rounded-full bg-brand-100 py-0.5 text-center text-[12px] font-bold text-brand-800">{Math.round((c.n / countryTotal) * 100)} %</span>
                   </li>
                 ))}
               </ul>

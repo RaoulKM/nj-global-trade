@@ -19,11 +19,13 @@ type ServiceOption = { slug: string; title: string };
 export function DevisForm({
   services,
   defaultService,
+  defaultProduct,
   whatsapp,
   email,
 }: {
   services: ServiceOption[];
   defaultService?: string;
+  defaultProduct?: string;
   whatsapp: string;
   email: string;
 }) {
@@ -43,7 +45,7 @@ export function DevisForm({
     formState: { errors, isSubmitting },
   } = useForm<DevisInput>({
     resolver: zodResolver(devisSchema),
-    defaultValues: { country: "", service: services.some((s) => s.slug === defaultService) ? defaultService : "" },
+    defaultValues: { country: "", product: defaultProduct ?? "", service: services.some((s) => s.slug === defaultService) ? defaultService : "" },
   });
 
   const err = (k: keyof DevisInput) => (errors[k]?.message ? tv(errors[k]!.message!) : undefined);

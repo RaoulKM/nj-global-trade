@@ -4,6 +4,7 @@ import { getDeliveryZones, getOffices, getProcessSteps, getServices } from "@/li
 import { DeliveryGlobe } from "./DeliveryGlobe";
 import { officeTimezone, utcLabel, utcOffsetMinutes } from "@/lib/time";
 import { LocalClock } from "./LocalClock";
+import { Flag, hasFlag } from "@/components/ui/Flag";
 
 type Side = { country: string; cities: string[]; timezone: string | null };
 
@@ -29,6 +30,7 @@ export async function WorldSection() {
   const destinations = zones.filter((z) => z !== hubZone);
   const hub = hubZone && { id: hubZone.id, label: hubZone.city || zoneLabel(hubZone), lat: hubZone.latitude, lng: hubZone.longitude };
   const globeZones = destinations.map((z) => ({ id: z.id, label: zoneLabel(z), lat: z.latitude, lng: z.longitude }));
+  const flagZones = destinations.map((z) => ({ id: z.id, label: zoneLabel(z), code: z.code }));
   const destList = new Intl.ListFormat(locale, { type: "conjunction" }).format(globeZones.map((z) => z.label));
 
   // Regroupe les bureaux par pays, dans l'ordre d'affichage
@@ -102,14 +104,30 @@ export async function WorldSection() {
             {globeZones.length > 0 && (
               <div className="mt-6">
                 <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-brand-500">{t("zonesTitle")}</p>
-                <ul className="mt-3 flex flex-wrap justify-center gap-2">
-                  {globeZones.map((z) => (
-                    <li key={z.id} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-sm text-white/85">
-                      <span className="size-1.5 rounded-full bg-cinnabar-400" aria-hidden />
-                      {z.label}
-                    </li>
-                  ))}
-                </ul>
+                {/* Drapeaux qui défilent en continu (pause au survol ; immobiles si l'utilisateur limite les animations) */}
+                <p className="sr-only">{flagZones.map((z) => z.label).join(", ")}</p>
+                <div className="group relative mt-4 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]" aria-hidden>
+                  <div
+                    className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:animate-none motion-reduce:flex-wrap motion-reduce:justify-center"
+                    style={{ animationDuration: `${Math.max(18, flagZones.length * 2.4)}s` }}
+                  >
+                    {[0, 1].map((copy) => (
+                      <ul key={copy} className={`flex shrink-0 items-center gap-3 pr-3 ${copy ? "motion-reduce:hidden" : "motion-reduce:flex-wrap motion-reduce:justify-center"}`}>
+                        {flagZones.map((z) => (
+                          <li key={`${copy}-${z.id}`} className="shrink-0">
+                            {hasFlag(z.code) ? (
+                              <Flag code={z.code} label={z.label} className="h-8 w-[2.7rem] sm:h-9 sm:w-12" />
+                            ) : (
+                              <span className="flex h-8 items-center whitespace-nowrap rounded-full border border-white/15 bg-white/[0.04] px-3 text-sm text-white/85 sm:h-9">
+                                {z.label}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </Reveal>

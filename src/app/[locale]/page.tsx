@@ -5,6 +5,7 @@ import { OrganizationJsonLd } from "@/components/seo/OrganizationJsonLd";
 import { Hero } from "@/components/home/Hero";
 import { AboutSection, Differences } from "@/components/home/AboutBlocks";
 import { ServicesSection } from "@/components/home/ServicesSection";
+import { OffersSection } from "@/components/home/OffersSection";
 import { CapabilitiesMarquee } from "@/components/home/CapabilitiesMarquee";
 import { ProcessSection } from "@/components/home/ProcessSection";
 import { WorldSection } from "@/components/home/WorldSection";
@@ -46,6 +47,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <CapabilitiesMarquee />
       <AboutSection />
       <ServicesSection />
+      <OffersSection />
       <ProcessSection steps={steps} />
       <Differences />
       <WorldSection />

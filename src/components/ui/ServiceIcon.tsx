@@ -1,6 +1,12 @@
 import {
   Boxes,
   Cpu,
+  Crown,
+  MessagesSquare,
+  Plane,
+  Search,
+  ShieldCheck,
+  Sparkles,
   Globe2,
   Lightbulb,
   Package,
@@ -25,6 +31,12 @@ export const SERVICE_ICONS = {
   package: Package,
   boxes: Boxes,
   globe: Globe2,
+  "messages-square": MessagesSquare,
+  "shield-check": ShieldCheck,
+  search: Search,
+  plane: Plane,
+  crown: Crown,
+  sparkles: Sparkles,
 } as const;
 
 export type ServiceIconName = keyof typeof SERVICE_ICONS;

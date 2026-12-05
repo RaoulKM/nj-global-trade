@@ -17,7 +17,8 @@
     "langLabel": "Choose language",
     "quoteShort": "Quote",
     "legal": "Legal notice",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "pricing": "Pricing"
   },
   "Hero": {
     "title": "Your gateway to <m>China</m>",
@@ -101,7 +102,7 @@
   "World": {
     "title": "Connected all over <m>the world</m>",
     "text": "We give you a window onto China for your business",
-    "sub": "Your Chinese products, on their way to Africa",
+    "sub": "From China, your products on their way to the whole world",
     "factOffices": "offices",
     "factContinents": "continents",
     "factServices": "business divisions",
@@ -212,7 +213,8 @@
     "why1": "A team on the ground in China",
     "why2": "On-site supplier verification",
     "why3": "Clear follow-up until delivery",
-    "fast": "You can also message us directly on WhatsApp."
+    "fast": "You can also message us directly on WhatsApp.",
+    "offerPrefill": "Chosen plan: {title}"
   },
   "Footer": {
     "navigation": "Navigation",
@@ -303,5 +305,21 @@
     "analyticsTitle": "Audience measurement",
     "analyticsText": "Anonymously counts WhatsApp clicks (page and language only) to improve the site.",
     "manage": "Manage cookies"
+  },
+  "Offers": {
+    "eyebrow": "Plans & pricing",
+    "title": "<m>Clear</m> prices, no surprises",
+    "subtitle": "Pick the plan that fits your project. You know what you pay before we start.",
+    "pageSubtitle": "Consultation, factory audit, sourcing, business trip or full support: our plans and their prices.",
+    "duration": "Duration",
+    "cta": "Choose this plan",
+    "ctaQuote": "Request a quote",
+    "whatsapp": "A question? Message us on WhatsApp",
+    "note": "Indicative prices in CFA francs. Shipping and customs fees are not included unless stated.",
+    "seeAll": "See all prices",
+    "includes": "What's included",
+    "was": "Instead of",
+    "save": "You save {amount}",
+    "promo": "Special offer"
   }
 }

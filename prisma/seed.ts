@@ -11,6 +11,7 @@ import bcrypt from "bcryptjs";
 import {
   defaultFaqs,
   defaultOffices,
+  defaultOffers,
   defaultProcessSteps,
   defaultRealisations,
   defaultServices,
@@ -61,6 +62,11 @@ async function main() {
   // ---------- Services ----------
   for (const s of defaultServices) {
     await prisma.service.upsert({ where: { slug: s.slug }, update: {}, create: s });
+  }
+
+  // ---------- Formules & tarifs ----------
+  for (const o of defaultOffers) {
+    await prisma.offer.upsert({ where: { slug: o.slug }, update: {}, create: o });
   }
 
   // ---------- Processus ----------

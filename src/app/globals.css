@@ -187,6 +187,28 @@
     background: var(--color-cinnabar-500);
   }
 
+  /* Mobile : un mot surligné trop long pour l'écran passe à la ligne au lieu de déborder.
+     Le surlignage suit chaque ligne (box-decoration-break). */
+  @media (max-width: 639px) {
+    .mark {
+      white-space: normal;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      background: linear-gradient(transparent 56%, var(--color-brand-500) 56%, var(--color-brand-500) 94%, transparent 94%);
+    }
+    .mark::before {
+      display: none;
+    }
+    .tone-dark .mark {
+      background: linear-gradient(100deg, #fff1a8 0%, #f7ca0f 45%, #d9ad0c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      text-decoration: underline 0.12em var(--color-cinnabar-500);
+      text-underline-offset: 0.12em;
+      text-decoration-skip-ink: none;
+    }
+  }
+
   /* Verre sombre */
   .glass {
     background: rgb(255 255 255 / 0.045);

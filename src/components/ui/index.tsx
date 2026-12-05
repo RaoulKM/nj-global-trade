@@ -139,7 +139,7 @@ export function PageHero({
         )}
         {/* Entrée en CSS pur : le titre de page est visible même sans JS */}
         <h1
-          className="anim-rise display max-w-5xl text-5xl text-white sm:text-7xl lg:text-8xl"
+          className="anim-rise display max-w-5xl text-[2.75rem] leading-[0.95] text-white [overflow-wrap:anywhere] sm:text-7xl lg:text-8xl"
           style={{ ["--delay" as string]: "0.1s" }}
         >
           {title}

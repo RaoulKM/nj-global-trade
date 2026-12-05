@@ -5,6 +5,7 @@ import {
   defaultDeliveryZones,
   defaultFaqs,
   defaultOffices,
+  defaultOffers,
   defaultProcessSteps,
   defaultRealisations,
   defaultServices,
@@ -91,6 +92,25 @@ export const getServiceBySlug = cache((slug: string) =>
   ),
 );
 
+export const getOffers = cache(() =>
+  safe(
+    "offers",
+    () => prisma.offer.findMany({ where: { published: true }, orderBy: { order: "asc" } }),
+    defaultOffers.map((o, i) => ({
+      ...o,
+      promoPriceFr: null as string | null,
+      promoPriceEn: null as string | null,
+      promoLabelFr: null as string | null,
+      promoLabelEn: null as string | null,
+      promoEndsAt: null as Date | null,
+      id: `offer-${i}`,
+      published: true,
+      createdAt: now,
+      updatedAt: now,
+    })),
+  ),
+);
+
 export const getProcessSteps = cache(() =>
   safe(
     "process",
@@ -164,3 +184,4 @@ export type ProcessStepData = Awaited<ReturnType<typeof getProcessSteps>>[number
 export type FaqData = Awaited<ReturnType<typeof getFaqs>>[number];
 export type OfficeData = Awaited<ReturnType<typeof getOffices>>[number];
 export type DeliveryZoneData = Awaited<ReturnType<typeof getDeliveryZones>>[number];
+export type OfferData = Awaited<ReturnType<typeof getOffers>>[number];

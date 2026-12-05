@@ -89,12 +89,21 @@ export const defaultOffices: Array<{
  * Le hub est le point de départ de toutes les routes.
  */
 export const defaultDeliveryZones = [
-  { countryFr: "Chine", countryEn: "China", city: "Guangzhou", latitude: 23.13, longitude: 113.26, isHub: true, order: 0 },
-  { countryFr: "Cameroun", countryEn: "Cameroon", city: "Douala", latitude: 4.05, longitude: 9.7, isHub: false, order: 1 },
-  { countryFr: "Côte d'Ivoire", countryEn: "Côte d'Ivoire", city: "Abidjan", latitude: 5.35, longitude: -4.01, isHub: false, order: 2 },
-  { countryFr: "Sénégal", countryEn: "Senegal", city: "Dakar", latitude: 14.69, longitude: -17.44, isHub: false, order: 3 },
-  { countryFr: "Burkina Faso", countryEn: "Burkina Faso", city: "Ouagadougou", latitude: 12.37, longitude: -1.52, isHub: false, order: 4 },
-  { countryFr: "Bénin", countryEn: "Benin", city: "Cotonou", latitude: 6.37, longitude: 2.39, isHub: false, order: 5 },
+  { countryFr: "Chine", countryEn: "China", code: "CN", city: "Guangzhou", latitude: 23.13, longitude: 113.26, isHub: true, order: 0 },
+  { countryFr: "Cameroun", countryEn: "Cameroon", code: "CM", city: "Douala", latitude: 4.05, longitude: 9.7, isHub: false, order: 1 },
+  { countryFr: "Gabon", countryEn: "Gabon", code: "GA", city: "Libreville", latitude: 0.39, longitude: 9.45, isHub: false, order: 2 },
+  { countryFr: "Côte d'Ivoire", countryEn: "Côte d'Ivoire", code: "CI", city: "Abidjan", latitude: 5.35, longitude: -4.01, isHub: false, order: 3 },
+  { countryFr: "Sénégal", countryEn: "Senegal", code: "SN", city: "Dakar", latitude: 14.69, longitude: -17.44, isHub: false, order: 4 },
+  { countryFr: "Mali", countryEn: "Mali", code: "ML", city: "Bamako", latitude: 12.64, longitude: -8.0, isHub: false, order: 5 },
+  { countryFr: "Guinée Conakry", countryEn: "Guinea", code: "GN", city: "Conakry", latitude: 9.64, longitude: -13.58, isHub: false, order: 6 },
+  { countryFr: "Burkina Faso", countryEn: "Burkina Faso", code: "BF", city: "Ouagadougou", latitude: 12.37, longitude: -1.52, isHub: false, order: 7 },
+  { countryFr: "Bénin", countryEn: "Benin", code: "BJ", city: "Cotonou", latitude: 6.37, longitude: 2.39, isHub: false, order: 8 },
+  { countryFr: "Belgique", countryEn: "Belgium", code: "BE", city: "Bruxelles", latitude: 50.85, longitude: 4.35, isHub: false, order: 9 },
+  { countryFr: "France", countryEn: "France", code: "FR", city: "Paris", latitude: 48.86, longitude: 2.35, isHub: false, order: 10 },
+  { countryFr: "Allemagne", countryEn: "Germany", code: "DE", city: "Berlin", latitude: 52.52, longitude: 13.4, isHub: false, order: 11 },
+  { countryFr: "Suisse", countryEn: "Switzerland", code: "CH", city: "Genève", latitude: 46.2, longitude: 6.14, isHub: false, order: 12 },
+  { countryFr: "Canada", countryEn: "Canada", code: "CA", city: "Montréal", latitude: 45.5, longitude: -73.57, isHub: false, order: 13 },
+  { countryFr: "États-Unis", countryEn: "United States", code: "US", city: "New York", latitude: 40.71, longitude: -74.0, isHub: false, order: 14 },
 ];
 
 export const defaultServices: Array<{
@@ -349,5 +358,192 @@ export const demoRealisations = [
     featured: true,
     order: 4,
     serviceSlug: "e-commerce",
+  },
+];
+
+/* ---------------------------------------------------------------
+ * Formules & tarifs (modifiables ensuite depuis le dashboard)
+ * ------------------------------------------------------------- */
+export const defaultOffers: Array<{
+  slug: string;
+  icon: string;
+  titleFr: string;
+  titleEn: string;
+  descFr: string;
+  descEn: string;
+  featuresFr: string[];
+  featuresEn: string[];
+  priceFr: string;
+  priceEn: string;
+  priceNoteFr: string | null;
+  priceNoteEn: string | null;
+  durationFr: string | null;
+  durationEn: string | null;
+  badgeFr: string | null;
+  badgeEn: string | null;
+  highlighted: boolean;
+  order: number;
+}> = [
+  {
+    slug: "consultation-strategique",
+    icon: "messages-square",
+    titleFr: "Consultation stratégique",
+    titleEn: "Strategy consultation",
+    descFr: "Un échange avec un expert pour cadrer votre projet d'import avant d'engager le moindre franc.",
+    descEn: "A session with an expert to frame your import project before you commit any money.",
+    featuresFr: [
+      "Étude de votre projet d'importation",
+      "Conseils adaptés à votre budget et à votre marché",
+      "Repérage des risques (qualité, douane, délais)",
+      "Stratégie de sourcing sur mesure",
+      "Toutes vos questions, sans limite",
+    ],
+    featuresEn: [
+      "Review of your import project",
+      "Advice tailored to your budget and market",
+      "Risk spotting (quality, customs, lead times)",
+      "Tailor-made sourcing strategy",
+      "All your questions answered",
+    ],
+    priceFr: "30 000 FCFA",
+    priceEn: "30,000 FCFA",
+    priceNoteFr: "≈ 50 $",
+    priceNoteEn: "≈ $50",
+    durationFr: "30 minutes",
+    durationEn: "30 minutes",
+    badgeFr: "Populaire",
+    badgeEn: "Popular",
+    highlighted: true,
+    order: 1,
+  },
+  {
+    slug: "audit-fournisseur",
+    icon: "shield-check",
+    titleFr: "Audit fournisseur",
+    titleEn: "Supplier audit",
+    descFr: "Nous allons voir l'usine sur place pour vérifier que votre fournisseur est fiable avant de payer.",
+    descEn: "We visit the factory in person to check your supplier is reliable before you pay.",
+    featuresFr: [
+      "Vérification de l'existence légale de l'entreprise",
+      "Visite de l'usine sur place",
+      "Contrôle de la capacité de production",
+      "Vérification des certifications",
+      "Rapport détaillé avec photos",
+    ],
+    featuresEn: [
+      "Company legal existence check",
+      "On-site factory visit",
+      "Production capacity check",
+      "Certification check",
+      "Detailed report with photos",
+    ],
+    priceFr: "30 000 FCFA",
+    priceEn: "30,000 FCFA",
+    priceNoteFr: "≈ 50 $",
+    priceNoteEn: "≈ $50",
+    durationFr: "3 à 5 jours",
+    durationEn: "3 to 5 days",
+    badgeFr: null,
+    badgeEn: null,
+    highlighted: false,
+    order: 2,
+  },
+  {
+    slug: "sourcing-accompagnement",
+    icon: "search",
+    titleFr: "Sourcing & accompagnement",
+    titleEn: "Sourcing & support",
+    descFr: "Nous trouvons le bon fournisseur, négocions pour vous et suivons votre commande jusqu'à l'expédition.",
+    descEn: "We find the right supplier, negotiate for you and follow your order until it ships.",
+    featuresFr: [
+      "Recherche de fournisseurs qualifiés",
+      "Négociation des prix",
+      "Suivi de la production",
+      "Contrôle qualité avant expédition",
+      "Coordination de la logistique",
+    ],
+    featuresEn: [
+      "Search for qualified suppliers",
+      "Price negotiation",
+      "Production follow-up",
+      "Pre-shipment quality control",
+      "Logistics coordination",
+    ],
+    priceFr: "5 à 15 %",
+    priceEn: "5 to 15%",
+    priceNoteFr: "du montant de la commande",
+    priceNoteEn: "of the order amount",
+    durationFr: "Selon la commande",
+    durationEn: "Depends on the order",
+    badgeFr: null,
+    badgeEn: null,
+    highlighted: false,
+    order: 3,
+  },
+  {
+    slug: "immersion-chine",
+    icon: "plane",
+    titleFr: "Immersion Chine",
+    titleEn: "China immersion trip",
+    descFr: "Un voyage d'affaires organisé de A à Z pour rencontrer vos fournisseurs en Chine.",
+    descEn: "A fully organised business trip to meet your suppliers in China.",
+    featuresFr: [
+      "Billets d'avion aller-retour",
+      "Hôtel 4 étoiles",
+      "Transport sur place",
+      "Visite de la Foire de Canton",
+      "Rencontres avec des fournisseurs",
+      "Guide francophone à vos côtés",
+    ],
+    featuresEn: [
+      "Return flights",
+      "4-star hotel",
+      "Local transport",
+      "Canton Fair visit",
+      "Supplier meetings",
+      "French-speaking guide with you",
+    ],
+    priceFr: "2 500 000 FCFA",
+    priceEn: "2,500,000 FCFA",
+    priceNoteFr: null,
+    priceNoteEn: null,
+    durationFr: "7 à 10 jours",
+    durationEn: "7 to 10 days",
+    badgeFr: null,
+    badgeEn: null,
+    highlighted: false,
+    order: 4,
+  },
+  {
+    slug: "accompagnement-complet",
+    icon: "crown",
+    titleFr: "Accompagnement complet",
+    titleEn: "Full support",
+    descFr: "On s'occupe de tout, du conseil à la livraison, avec un interlocuteur dédié.",
+    descEn: "We handle everything, from advice to delivery, with a dedicated contact person.",
+    featuresFr: [
+      "Consultation stratégique",
+      "Sourcing et audit des fournisseurs",
+      "Suivi de la production",
+      "Logistique gérée de bout en bout",
+      "Interlocuteur dédié, joignable 24h/24",
+    ],
+    featuresEn: [
+      "Strategy consultation",
+      "Sourcing and supplier audit",
+      "Production follow-up",
+      "End-to-end logistics",
+      "Dedicated contact, available 24/7",
+    ],
+    priceFr: "Sur devis",
+    priceEn: "On quote",
+    priceNoteFr: "selon votre projet",
+    priceNoteEn: "based on your project",
+    durationFr: null,
+    durationEn: null,
+    badgeFr: null,
+    badgeEn: null,
+    highlighted: false,
+    order: 5,
   },
 ];

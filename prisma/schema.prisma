@@ -83,6 +83,40 @@ model Service {
   devis        DevisRequest[]
 }
 
+// ---------- Formules & tarifs ----------
+// Offres avec prix affichés sur le site (page /tarifs et page Services)
+
+model Offer {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  icon        String   @default("sparkles") // nom d'icône lucide-react
+  titleFr     String
+  titleEn     String
+  descFr      String   @default("")
+  descEn      String   @default("")
+  featuresFr  String[] @default([])
+  featuresEn  String[] @default([])
+  priceFr     String // ex: "30 000 FCFA", "5 à 15 %", "Sur devis"
+  priceEn     String
+  priceNoteFr String? // ex: "≈ 50 $", "du montant de la commande"
+  priceNoteEn String?
+  durationFr  String? // ex: "30 minutes", "3 à 5 jours"
+  durationEn  String?
+  badgeFr     String? // ex: "Populaire"
+  badgeEn     String?
+  // Promotion : nouveau prix affiché à côté de l'ancien (barré), active jusqu'à promoEndsAt
+  promoPriceFr String?
+  promoPriceEn String?
+  promoLabelFr String? // ex: "Offre de lancement"
+  promoLabelEn String?
+  promoEndsAt  DateTime?
+  highlighted Boolean  @default(false)
+  order       Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 // ---------- Réalisations / projets ----------
 
 model Realisation {
@@ -164,6 +198,7 @@ model DeliveryZone {
   id        String   @id @default(cuid())
   countryFr String // "Cameroun"
   countryEn String // "Cameroon"
+  code      String   @default("") // code ISO à 2 lettres, pour le drapeau : "CM"
   city      String   @default("") // ville de référence (facultatif) : "Douala"
   latitude  Float
   longitude Float

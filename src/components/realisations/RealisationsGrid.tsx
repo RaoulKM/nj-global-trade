@@ -105,7 +105,7 @@ export function RealisationsGrid({ items }: { items: RealisationData[] }) {
         {t("results", { count: visible.length })}
       </p>
 
-      <m.ul layout className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <m.ul layout className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((item) => (
             <m.li

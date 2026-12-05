@@ -16,6 +16,7 @@ const NAV = [
   { href: "/", key: "home" },
   { href: "/a-propos", key: "about" },
   { href: "/services", key: "services" },
+  { href: "/tarifs", key: "pricing" },
   { href: "/realisations", key: "realisations" },
   { href: "/contact", key: "contact" },
 ] as const;
@@ -56,7 +57,7 @@ export function Header({ whatsapp }: { whatsapp: string }) {
           solid ? "border-b border-white/10 bg-ink/80 py-2 shadow-[0_10px_40px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl" : "border-b border-transparent bg-transparent py-4 sm:py-5",
         )}
       >
-        <div className="container-site flex items-center justify-between gap-4">
+        <div className="container-site flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo : identique en haut de page et au scroll (identité stable) */}
           <Link href="/" aria-label={`NJ Global Trade — ${t("home")}`} className="flex h-12 shrink-0 items-center">
             <Image src="/images/logo-light.webp" alt="" width={520} height={243} priority className="h-11 w-auto sm:h-14" />
@@ -100,7 +101,7 @@ export function Header({ whatsapp }: { whatsapp: string }) {
             {/* Devis toujours accessible sur mobile */}
             <Link
               href="/devis"
-              className="btn-gold inline-flex h-11 items-center rounded-xl px-3.5 text-sm font-extrabold md:hidden"
+              className="btn-gold inline-flex h-11 items-center rounded-xl px-3.5 text-sm font-extrabold max-[359px]:hidden md:hidden"
             >
               {t("quoteShort")}
             </Link>
@@ -141,7 +142,7 @@ export function Header({ whatsapp }: { whatsapp: string }) {
               data-lenis-prevent
             >
               <div className="flex items-center justify-between">
-                <Image src="/images/logo-mark.webp" alt="NJ Global Trade" width={172} height={238} className="h-11 w-auto" />
+                <Image src="/images/logo-light.webp" alt="NJ Global Trade" width={520} height={243} className="h-12 w-auto" />
                 <button
                   onClick={() => setOpen(false)}
                   aria-label={t("close")}

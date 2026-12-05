@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Flag, hasFlag } from "@/components/ui/Flag";
 import { Plus } from "lucide-react";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/session";
@@ -27,7 +28,13 @@ export default async function Zones({ searchParams }: { searchParams: Promise<{ 
             {items.map((z) => (
               <li key={z.id}>
                 <Link href={`/zones/${z.id}`} className="flex items-center gap-4 px-5 py-3.5 transition hover:bg-brand-50">
-                  <span className={`size-3 shrink-0 rounded-full ${z.isHub ? "bg-brand-500 ring-4 ring-brand-100" : "bg-cinnabar-500"}`} aria-hidden />
+                  {hasFlag(z.code) ? (
+                    <Flag code={z.code} label="" className="h-6 w-8 shrink-0" />
+                  ) : (
+                    <span className="flex h-6 w-8 shrink-0 items-center justify-center">
+                      <span className={`size-3 rounded-full ${z.isHub ? "bg-brand-500 ring-4 ring-brand-100" : "bg-cinnabar-500"}`} aria-hidden />
+                    </span>
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="font-bold text-ink">{z.countryFr}</span>
                     {z.city && <span className="text-ink/65"> · {z.city}</span>}

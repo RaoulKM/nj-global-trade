@@ -4,7 +4,9 @@ import { Trash2 } from "lucide-react";
 import { deleteZoneAction, saveZoneAction } from "@/actions/admin/content";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { ConfirmAction } from "@/components/admin/Confirm";
-import { FormSection, TextField, Toggle } from "@/components/admin/fields";
+import { FormSection, SelectField, TextField, Toggle } from "@/components/admin/fields";
+import { FLAG_CODES } from "@/components/ui/Flag";
+import { countryName } from "@/lib/countries";
 import { PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
@@ -26,6 +28,13 @@ export default async function EditZone({ params, searchParams }: { params: Promi
         <FormSection title="Pays desservi">
           <TextField name="countryFr" label="Pays · FR" required defaultValue={z?.countryFr} placeholder="Gabon" />
           <TextField name="countryEn" label="Pays · EN" required defaultValue={z?.countryEn} placeholder="Gabon" />
+          <SelectField
+            name="code"
+            label="Drapeau"
+            defaultValue={z?.code ?? ""}
+            hint="Affiché sous le globe, à la place du nom du pays."
+            options={[{ value: "", label: "— Pas de drapeau (le nom s'affiche) —" }, ...[...FLAG_CODES].map((c) => ({ value: c, label: countryName(c, "fr") })).sort((a, b) => a.label.localeCompare(b.label, "fr"))]}
+          />
           <TextField name="city" label="Ville de référence" defaultValue={z?.city} placeholder="Libreville" hint="Facultatif. Le nom affiché sur le globe est le pays (la ville pour le point de départ)." className="sm:col-span-2" />
         </FormSection>
         <FormSection title="Position" description="Coordonnées de la ville (Google Maps → clic droit sur la ville → copier les deux nombres).">

@@ -41,3 +41,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# journaux des scripts locaux
+/scripts/setup-log.txt
+/scripts/commit-log.txt

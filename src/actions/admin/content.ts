@@ -250,6 +250,7 @@ export async function deleteOfficeAction(fd: FormData) {
 const zoneSchema = z.object({
   countryFr: req("Pays FR", 80),
   countryEn: req("Pays EN", 80),
+  code: z.string().regex(/^([A-Z]{2})?$/, "Drapeau : code pays invalide"),
   city: z.string().max(80),
   latitude: z.number({ error: "Latitude : obligatoire" }).min(-90, "Latitude invalide").max(90, "Latitude invalide"),
   longitude: z.number({ error: "Longitude : obligatoire" }).min(-180, "Longitude invalide").max(180, "Longitude invalide"),
@@ -264,6 +265,7 @@ export async function saveZoneAction(_: ActionState, fd: FormData): Promise<Acti
   const parsed = zoneSchema.safeParse({
     countryFr: str(fd, "countryFr"),
     countryEn: str(fd, "countryEn"),
+    code: str(fd, "code").toUpperCase(),
     city: str(fd, "city"),
     latitude: float(fd, "latitude") ?? undefined,
     longitude: float(fd, "longitude") ?? undefined,
@@ -330,4 +332,93 @@ export async function saveSettingsAction(_: ActionState, fd: FormData): Promise<
   if (!parsed.success) return { errors: fieldErrors(parsed.error.issues) };
   await prisma.siteSettings.upsert({ where: { id: "default" }, update: parsed.data, create: { id: "default", ...parsed.data } });
   return done("/parametres", false);
+}
+
+/* ============================ Formules & tarifs ============================ */
+
+const lines = (fd: FormData, k: string) =>
+  str(fd, k)
+    .split("\n")
+    .map((l) => l.replace(/^[-•*]\s*/, "").trim())
+    .filter(Boolean)
+    .slice(0, 12);
+
+const offerSchema = z.object({
+  slug: z.string().min(1).max(80),
+  icon: z.string().max(40),
+  titleFr: req("Nom FR", 80),
+  titleEn: req("Nom EN", 80),
+  descFr: z.string().max(400, "Description FR : trop longue"),
+  descEn: z.string().max(400, "Description EN : trop longue"),
+  featuresFr: z.array(z.string().max(160, "Un point inclus FR est trop long")),
+  featuresEn: z.array(z.string().max(160, "Un point inclus EN est trop long")),
+  priceFr: req("Prix FR", 40),
+  priceEn: req("Prix EN", 40),
+  priceNoteFr: z.string().max(80).nullable(),
+  priceNoteEn: z.string().max(80).nullable(),
+  durationFr: z.string().max(60).nullable(),
+  durationEn: z.string().max(60).nullable(),
+  badgeFr: z.string().max(30).nullable(),
+  badgeEn: z.string().max(30).nullable(),
+  promoPriceFr: z.string().max(40).nullable(),
+  promoPriceEn: z.string().max(40).nullable(),
+  promoLabelFr: z.string().max(60).nullable(),
+  promoLabelEn: z.string().max(60).nullable(),
+  promoEndsAt: z.date().nullable(),
+  highlighted: z.boolean(),
+  order: z.number().int(),
+  published: z.boolean(),
+});
+
+/** « 2026-12-31 » (champ date) → fin de journée, heure de Douala (UTC+1) */
+function endOfDayDouala(v: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  return new Date(`${v}T23:59:59+01:00`);
+}
+
+export async function saveOfferAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requireUser();
+  const id = str(fd, "id");
+  const parsed = offerSchema.safeParse({
+    slug: slugify(str(fd, "slug") || str(fd, "titleFr")),
+    icon: str(fd, "icon") || "sparkles",
+    titleFr: str(fd, "titleFr"),
+    titleEn: str(fd, "titleEn"),
+    descFr: str(fd, "descFr"),
+    descEn: str(fd, "descEn"),
+    featuresFr: lines(fd, "featuresFr"),
+    featuresEn: lines(fd, "featuresEn"),
+    priceFr: str(fd, "priceFr"),
+    priceEn: str(fd, "priceEn"),
+    priceNoteFr: opt(fd, "priceNoteFr"),
+    priceNoteEn: opt(fd, "priceNoteEn"),
+    durationFr: opt(fd, "durationFr"),
+    durationEn: opt(fd, "durationEn"),
+    badgeFr: opt(fd, "badgeFr"),
+    badgeEn: opt(fd, "badgeEn"),
+    promoPriceFr: bool(fd, "promoOn") ? opt(fd, "promoPriceFr") : null,
+    promoPriceEn: bool(fd, "promoOn") ? opt(fd, "promoPriceEn") : null,
+    promoLabelFr: bool(fd, "promoOn") ? opt(fd, "promoLabelFr") : null,
+    promoLabelEn: bool(fd, "promoOn") ? opt(fd, "promoLabelEn") : null,
+    promoEndsAt: bool(fd, "promoOn") ? endOfDayDouala(str(fd, "promoEndsAt")) : null,
+    highlighted: bool(fd, "highlighted"),
+    order: int(fd, "order"),
+    published: bool(fd, "published"),
+  });
+  if (!parsed.success) return { errors: fieldErrors(parsed.error.issues) };
+  if (bool(fd, "promoOn") && !parsed.data.promoPriceFr) return { errors: { promoPriceFr: "Promotion : indiquez le nouveau prix (FR)" } };
+  if (parsed.data.promoEndsAt && parsed.data.promoEndsAt.getTime() < Date.now()) return { errors: { promoEndsAt: "Promotion : la date de fin est déjà passée" } };
+  const clash = await prisma.offer.findFirst({ where: { slug: parsed.data.slug, ...(id && { NOT: { id } }) } });
+  if (clash) return { error: "Une autre formule porte déjà ce nom : changez le nom ou l'identifiant." };
+  const saved = id
+    ? await prisma.offer.update({ where: { id }, data: parsed.data })
+    : await prisma.offer.create({ data: parsed.data });
+  return done(`/tarifs/${saved.id}`, !id);
+}
+
+export async function deleteOfferAction(fd: FormData) {
+  await requireUser();
+  await prisma.offer.delete({ where: { id: str(fd, "id") } });
+  refreshSite();
+  redirect("/tarifs?supprime=1");
 }

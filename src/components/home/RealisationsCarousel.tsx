@@ -186,14 +186,14 @@ export function RealisationsCarousel({ items }: { items: RealisationData[] }) {
         )}
 
         {/* Points + Voir plus */}
-        <div className="relative mt-8 flex items-center justify-center">
+        <div className="relative mt-8 flex flex-col items-center justify-center sm:flex-row">
           {count > 1 && (
-            <div className="flex items-center gap-2">
+            <div className="flex max-w-full flex-wrap items-center justify-center gap-x-1 sm:gap-2">
               {items.map((item, i) => (
                 <button key={item.id} onClick={() => setIndex(i)} aria-label={`${i + 1} / ${count}`} aria-current={i === index} className="flex min-h-11 items-center p-1.5">
                   <m.span
                     className="block h-2.5 rounded-full bg-brand-500"
-                    animate={{ width: i === index ? 24 : 40, height: i === index ? 24 : 8, opacity: i === index ? 1 : 0.8 }}
+                    animate={{ width: i === index ? 22 : 28, height: i === index ? 22 : 8, opacity: i === index ? 1 : 0.8 }}
                     transition={{ duration: 0.4 }}
                   />
                 </button>
@@ -202,7 +202,7 @@ export function RealisationsCarousel({ items }: { items: RealisationData[] }) {
           )}
           <Link
             href="/realisations"
-            className="group absolute right-0 inline-flex min-h-11 items-center gap-2 text-lg font-bold text-brand-700 hover:text-ink max-sm:static max-sm:mt-6"
+            className="group inline-flex min-h-11 items-center gap-2 text-lg font-bold text-brand-700 hover:text-ink max-sm:mt-4 sm:absolute sm:right-0"
           >
             {t("more")}
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />

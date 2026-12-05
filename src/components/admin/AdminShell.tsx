@@ -17,6 +17,7 @@ import {
   Menu,
   Newspaper,
   Settings,
+  Tag,
   Trophy,
   Users,
   X,
@@ -61,6 +62,7 @@ export function AdminShell({ user, counts, siteUrl, children }: Props) {
       items: [
         { href: "/realisations", label: "Réalisations", icon: Trophy },
         { href: "/services", label: "Services", icon: Briefcase },
+        { href: "/tarifs", label: "Formules & tarifs", icon: Tag },
         { href: "/processus", label: "Processus", icon: ListOrdered },
         { href: "/faq", label: "FAQ", icon: HelpCircle },
       ],

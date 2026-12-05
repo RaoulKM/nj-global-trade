@@ -8,9 +8,10 @@ import { ConfirmAction } from "./Confirm";
 import { Bilingual, FormSection, SelectField, TextField, Toggle } from "./fields";
 import { ImageField } from "./ImageField";
 
-const ICON_LABELS: Record<string, string> = {
+export const ICON_LABELS: Record<string, string> = {
   "search-check": "Loupe (sourcing)", ship: "Navire", truck: "Camion", lightbulb: "Ampoule (conseil)",
   "shopping-bag": "Sac (e-commerce)", cpu: "Puce (solutions)", package: "Colis", boxes: "Cartons", globe: "Globe",
+  "messages-square": "Bulles (conseil)", "shield-check": "Bouclier (audit)", search: "Loupe", plane: "Avion (voyage)", crown: "Couronne (premium)", sparkles: "Étincelles",
 };
 
 export function ServiceForm({ item, canDelete }: { item?: Service; canDelete: boolean }) {

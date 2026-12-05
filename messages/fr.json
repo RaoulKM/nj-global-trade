@@ -17,7 +17,8 @@
     "langLabel": "Choisir la langue",
     "quoteShort": "Devis",
     "legal": "Mentions légales",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "pricing": "Tarifs"
   },
   "Hero": {
     "title": "Votre portail vers <m>la Chine</m>",
@@ -101,7 +102,7 @@
   "World": {
     "title": "Tous connectés à travers <m>le monde</m>",
     "text": "Nous vous offrons une fenêtre vers la Chine pour vos activités",
-    "sub": "Vos produits chinois, en route vers l'Afrique",
+    "sub": "Depuis la Chine, vos produits en route vers le monde entier",
     "factOffices": "bureaux",
     "factContinents": "continents",
     "factServices": "pôles d'activité",
@@ -212,7 +213,8 @@
     "why1": "Une équipe sur place en Chine",
     "why2": "Vérification des fournisseurs sur le terrain",
     "why3": "Un suivi clair jusqu'à la livraison",
-    "fast": "Vous pouvez aussi nous écrire directement sur WhatsApp."
+    "fast": "Vous pouvez aussi nous écrire directement sur WhatsApp.",
+    "offerPrefill": "Formule choisie : {title}"
   },
   "Footer": {
     "navigation": "Navigation",
@@ -303,5 +305,21 @@
     "analyticsTitle": "Mesure d'audience",
     "analyticsText": "Compte anonymement les clics sur WhatsApp (page et langue uniquement) pour améliorer le site.",
     "manage": "Gérer les cookies"
+  },
+  "Offers": {
+    "eyebrow": "Formules & tarifs",
+    "title": "Des prix <m>clairs</m>, sans surprise",
+    "subtitle": "Choisissez la formule qui correspond à votre projet. Vous savez ce que vous payez avant de commencer.",
+    "pageSubtitle": "Consultation, audit d'usine, sourcing, voyage d'affaires ou accompagnement complet : nos formules et leurs prix.",
+    "duration": "Durée",
+    "cta": "Choisir cette formule",
+    "ctaQuote": "Demander un devis",
+    "whatsapp": "Une question ? Écrivez-nous sur WhatsApp",
+    "note": "Prix indicatifs en francs CFA. Les frais de transport et de douane ne sont pas inclus, sauf mention contraire.",
+    "seeAll": "Voir tous les tarifs",
+    "includes": "Ce qui est inclus",
+    "was": "Au lieu de",
+    "save": "Vous économisez {amount}",
+    "promo": "Promotion"
   }
 }

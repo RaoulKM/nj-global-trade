@@ -26,6 +26,7 @@ export async function Footer() {
     { href: "/", label: tn("home") },
     { href: "/a-propos", label: tn("about") },
     { href: "/services", label: tn("services") },
+    { href: "/tarifs", label: tn("pricing") },
     { href: "/realisations", label: tn("realisations") },
     { href: "/faq", label: tn("faq") },
     { href: "/contact", label: tn("contact") },

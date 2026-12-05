@@ -6,6 +6,7 @@ import { mark } from "@/components/motion";
 import { ServicesGrid } from "@/components/home/ServicesSection";
 import { ProcessSection } from "@/components/home/ProcessSection";
 import { CtaSection } from "@/components/home/CtaSection";
+import { OffersSection } from "@/components/home/OffersSection";
 import { getProcessSteps } from "@/lib/data";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -39,6 +40,7 @@ export default async function ServicesPage({ params }: Props) {
         </div>
       </section>
 
+      <OffersSection />
       <ProcessSection steps={steps} />
       <CtaSection />
     </>

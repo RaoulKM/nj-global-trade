@@ -9,6 +9,7 @@ export const revalidate = 3600;
 const STATIC_PAGES = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/services", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/tarifs", priority: 0.9, changeFrequency: "monthly" },
   { path: "/realisations", priority: 0.8, changeFrequency: "weekly" },
   { path: "/devis", priority: 0.9, changeFrequency: "yearly" },
   { path: "/a-propos", priority: 0.7, changeFrequency: "yearly" },

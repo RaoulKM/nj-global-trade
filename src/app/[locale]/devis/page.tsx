@@ -5,13 +5,14 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/ui";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { DevisForm } from "@/components/forms/DevisForm";
-import { getServices, getSettings } from "@/lib/data";
+import { getOffers, getServices, getSettings } from "@/lib/data";
 import { tr } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
+import { activePromo } from "@/lib/promo";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<{ service?: string; formule?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DevisPage({ params, searchParams }: Props) {
   const { locale } = await params;
-  const { service } = await searchParams;
+  const { service, formule } = await searchParams;
   setRequestLocale(locale);
 
   const [t, tn, services, settings] = await Promise.all([
@@ -31,6 +32,12 @@ export default async function DevisPage({ params, searchParams }: Props) {
     getServices(),
     getSettings(),
   ]);
+  // Arrivée depuis une formule (/tarifs) : le besoin est pré-rempli
+  const offer = formule ? (await getOffers()).find((o) => o.slug === formule) : undefined;
+  const promo = offer ? activePromo(offer, locale) : null;
+  const defaultProduct = offer
+    ? `${t("offerPrefill", { title: tr(offer, "title", locale) })} — ${promo ? `${promo.price} (${promo.label ?? "promo"}, ${locale === "en" ? "instead of" : "au lieu de"} ${promo.oldPrice})` : tr(offer, "price", locale)}\n`
+    : undefined;
 
   return (
     <>
@@ -43,6 +50,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
             <DevisForm
               services={services.map((s) => ({ slug: s.slug, title: tr(s, "title", locale) }))}
               defaultService={service}
+              defaultProduct={defaultProduct}
               whatsapp={settings.whatsapp}
               email={settings.email}
             />

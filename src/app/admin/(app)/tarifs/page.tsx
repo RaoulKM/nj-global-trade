@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Clock, Plus } from "lucide-react";
+import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
+import { ServiceIcon } from "@/components/ui/ServiceIcon";
+import { requireUser } from "@/lib/admin/session";
+import { prisma } from "@/lib/prisma";
+import { cn } from "@/lib/utils";
+import { activePromo } from "@/lib/promo";
+
+export const metadata: Metadata = { title: "Formules & tarifs" };
+
+export default async function OffersList({ searchParams }: { searchParams: Promise<{ supprime?: string }> }) {
+  await requireUser();
+  const { supprime } = await searchParams;
+  const items = await prisma.offer.findMany({ orderBy: { order: "asc" } });
+  return (
+    <>
+      <PageHeader
+        title="Formules & tarifs"
+        description="Les prix affichés sur la page Tarifs et sur la page Services du site. Changez un prix ici : le site est mis à jour tout de suite."
+        actions={
+          <ButtonLink href="/tarifs/nouveau">
+            <Plus className="size-4" aria-hidden /> Nouvelle formule
+          </ButtonLink>
+        }
+      />
+      {supprime && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">Formule supprimée.</p>}
+      {items.length === 0 ? (
+        <Card>
+          <EmptyState emoji="🏷️" title="Pas encore de formule" text="Ajoutez vos offres avec leur prix : elles apparaîtront sur la page Tarifs du site." action={<ButtonLink href="/tarifs/nouveau">Créer une formule</ButtonLink>} />
+        </Card>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {items.map((o) => (
+            <li key={o.id}>
+              <Link
+                href={`/tarifs/${o.id}`}
+                className={cn(
+                  "flex h-full flex-col rounded-[22px] border bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-14px_rgb(60_40_0/0.22)]",
+                  o.highlighted ? "border-brand-500 ring-2 ring-brand-500/30" : "border-[#ebe5d8]",
+                  !o.published && "opacity-70",
+                )}
+              >
+                <span className="flex items-start justify-between gap-3">
+                  <span className="flex size-10 items-center justify-center rounded-full bg-brand-100 text-brand-800">
+                    <ServiceIcon name={o.icon} className="size-5" aria-hidden />
+                  </span>
+                  <span className="flex flex-wrap justify-end gap-1.5">
+                    {o.badgeFr && <Badge tone="gold">{o.badgeFr}</Badge>}
+                    {o.highlighted && <Badge tone="dark">Mise en avant</Badge>}
+                    {!o.published && <Badge>Masquée</Badge>}
+                  </span>
+                </span>
+                <span className="mt-3 text-[17px] font-extrabold text-ink">{o.titleFr}</span>
+                <span className="mt-1 line-clamp-2 text-sm text-ink/65">{o.descFr}</span>
+                <span className="mt-auto pt-4">
+                  {activePromo(o, "fr") ? (
+                    <>
+                      <span className="block text-sm text-ink/60 line-through">{o.priceFr}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="text-[26px] font-extrabold leading-none tracking-[-0.02em] text-cinnabar-700">{o.promoPriceFr}</span>
+                        <Badge tone="red">{activePromo(o, "fr")?.percent ? `−${activePromo(o, "fr")?.percent} %` : "Promo"}</Badge>
+                      </span>
+                    </>
+                  ) : (
+                    <span className="block text-[26px] font-extrabold leading-none tracking-[-0.02em] text-ink">{o.priceFr}</span>
+                  )}
+                  <span className="mt-1.5 flex flex-wrap items-center gap-x-3 text-[13px] text-ink/65">
+                    {o.priceNoteFr && <span>{o.priceNoteFr}</span>}
+                    {o.durationFr && (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="size-3.5" aria-hidden /> {o.durationFr}
+                      </span>
+                    )}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
