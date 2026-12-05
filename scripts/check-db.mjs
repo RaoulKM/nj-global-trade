@@ -4,6 +4,8 @@
  *   npm run db:check          → teste DATABASE_URL et DIRECT_URL
  *   npm run db:check -- --fix → corrige DIRECT_URL dans le .env à partir de DATABASE_URL
  *                               (même identifiant, sans "-pooler") et encode le mot de passe si besoin
+ *   npm run db:check -- --unlock → libère le verrou de migration resté bloqué (erreur P1002
+ *                               "Timed out trying to acquire a postgres advisory lock")
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
@@ -82,6 +84,34 @@ console.log("");
 
 const okDb = db ? await test("DATABASE_URL", build(db)) : false;
 const okDirect = direct ? await test("DIRECT_URL", build(direct)) : false;
+
+if (process.argv.includes("--unlock")) {
+  const url = okDirect ? build(direct) : okDb ? build(db) : null;
+  if (!url) {
+    console.log("\n❌ Impossible : aucune connexion ne fonctionne.");
+    process.exit(1);
+  }
+  const prisma = new PrismaClient({ datasourceUrl: withTimeout(url), log: [] });
+  try {
+    // 72707369 = identifiant du verrou utilisé par "prisma migrate"
+    const holders = await prisma.$queryRawUnsafe(
+      "select pid, state, now() - state_change as depuis from pg_stat_activity where pid in (select pid from pg_locks where locktype = 'advisory' and objid = 72707369) and pid <> pg_backend_pid()",
+    );
+    if (!holders.length) console.log("\n✅ Aucun verrou de migration bloqué.");
+    else {
+      await prisma.$queryRawUnsafe(
+        "select pg_terminate_backend(pid) from pg_locks where locktype = 'advisory' and objid = 72707369 and pid <> pg_backend_pid()",
+      );
+      console.log(`\n🔓 Verrou libéré (${holders.length} session(s) bloquée(s) fermée(s)).`);
+    }
+    console.log("👉 Relancez : npm run db:migrate");
+  } catch (e) {
+    console.log("\n❌ " + String(e?.message ?? e).split("\n").filter(Boolean).pop());
+  } finally {
+    await prisma.$disconnect().catch(() => {});
+  }
+  process.exit(0);
+}
 
 if (process.argv.includes("--fix")) {
   const source = okDb ? db : okDirect ? direct : null;

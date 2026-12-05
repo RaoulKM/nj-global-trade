@@ -32,9 +32,12 @@ async function query<T>(label: string, run: () => Promise<T>, fallback: T): Prom
  * En développement, chaque page est rendue à chaque visite : sans cache, chaque clic
  * déclenche plusieurs allers-retours vers Neon (souvent 200 ms à 2 s chacun, plus le réveil
  * de la base). On garde donc les résultats 30 s en mémoire → navigation quasi instantanée.
+ * Pendant le build, même principe (5 min) : chaque donnée n'est lue qu'une fois par processus.
  * En production, les pages sont statiques (ISR) : la base n'est interrogée qu'à la régénération.
  */
-const DEV_TTL = process.env.NODE_ENV === "development" ? 30_000 : 0;
+// Aussi pendant le build : les mêmes données (paramètres, services…) servent à des dizaines de pages
+const DEV_TTL =
+  process.env.NODE_ENV === "development" ? 30_000 : process.env.NEXT_PHASE === "phase-production-build" ? 300_000 : 0;
 const store = (globalThis as unknown as { __njData?: Map<string, { at: number; value: Promise<unknown> }> }).__njData ??= new Map();
 
 function safe<T>(label: string, run: () => Promise<T>, fallback: T): Promise<T> {
