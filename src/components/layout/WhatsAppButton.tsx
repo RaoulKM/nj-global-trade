@@ -3,7 +3,7 @@
 import { useLocale } from "next-intl";
 import { useEffect, useState } from "react";
 import { usePathname } from "@/i18n/navigation";
-import { trackEvent } from "@/actions/public";
+import { sendTrack } from "@/lib/post-form";
 import { analyticsAllowed } from "@/lib/consent";
 import { whatsappLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
@@ -52,7 +52,7 @@ export function WhatsAppButton({ number }: { number: string }) {
         aria-label={locale === "en" ? "Chat on WhatsApp" : "Discuter sur WhatsApp"}
         aria-hidden={hidden || undefined}
         tabIndex={hidden ? -1 : 0}
-        onClick={() => analyticsAllowed() && trackEvent("whatsapp_click", pathname, locale)}
+        onClick={() => analyticsAllowed() && sendTrack(pathname, locale)}
         className={cn(
           "anim-pop fixed bottom-5 right-5 z-40 flex size-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_10px_30px_-6px_rgb(14_122_95/0.7)] transition-[transform,opacity] duration-500 hover:scale-110 sm:bottom-7 sm:right-7 sm:size-16",
           hidden && "pointer-events-none translate-y-4 scale-50 opacity-0",

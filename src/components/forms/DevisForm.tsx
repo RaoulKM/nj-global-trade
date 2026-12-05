@@ -6,7 +6,7 @@ import { Check, ChevronDown, Loader2, MessageCircle, Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { submitDevis } from "@/actions/public";
+import { sendDevis as submitDevis } from "@/lib/post-form";
 import { EASE } from "@/components/motion";
 import { devisSchema, type DevisInput } from "@/lib/validations";
 import { whatsappLink } from "@/lib/whatsapp";

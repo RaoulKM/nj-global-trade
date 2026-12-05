@@ -6,7 +6,7 @@ import { ROLE_LABEL } from "@/lib/admin/labels";
 import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 
-export const metadata: Metadata = { title: "Utilisateurs" };
+export const metadata: Metadata = { title: "Équipe" };
 
 export default async function Users({ searchParams }: { searchParams: Promise<{ invite?: string; supprime?: string; erreur?: string }> }) {
   const me = await requireUser("ADMIN");
@@ -15,7 +15,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <PageHeader
-        title="Utilisateurs"
+        title="Votre équipe"
         description="Administrateurs : tout le dashboard. Éditeurs : demandes et contenus, sans paramètres ni utilisateurs."
         actions={<ButtonLink href="/utilisateurs/nouveau"><Plus className="size-4" aria-hidden /> Inviter un utilisateur</ButtonLink>}
       />

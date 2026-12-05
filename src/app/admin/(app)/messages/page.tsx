@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { FilterTabs, Pager, SearchBox } from "@/components/admin/ListControls";
-import { Badge, Card, EmptyState, PageHeader, relativeFr } from "@/components/admin/ui";
+import { Badge, Card, EmptyState, PageHeader, relativeFr, Avatar, countryLabel } from "@/components/admin/ui";
 import { MESSAGE_STATUS, type MessageStatusKey } from "@/lib/admin/labels";
 import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
@@ -67,17 +67,20 @@ export default async function Messages({ searchParams }: { searchParams: Promise
           <EmptyState title={q ? "Aucun message ne correspond" : "Aucun message"} text="Les messages du formulaire de contact du site apparaîtront ici." />
         ) : (
           <>
-            <ul className="divide-y divide-ink/10">
+            <ul className="divide-y divide-[#f0ebe0]">
               {items.map((m) => (
                 <li key={m.id}>
-                  <Link href={`/messages/${m.id}`} className={cn("flex gap-4 px-5 py-4 transition hover:bg-brand-50", m.status === "NEW" && "bg-cinnabar-50/40")}>
-                    <span className={cn("mt-2 size-2.5 shrink-0 rounded-full", m.status === "NEW" ? "bg-cinnabar-500" : "bg-transparent")} aria-hidden />
+                  <Link href={`/messages/${m.id}`} className={cn("flex gap-4 px-5 py-4 transition hover:bg-[#faf6ec]", m.status === "NEW" && "bg-[#fffaf0]")}>
+                    <span className="relative h-fit">
+                      <Avatar name={m.name} size="lg" />
+                      {m.status === "NEW" && <span className="absolute right-0 top-0 size-3 rounded-full bg-cinnabar-500 ring-2 ring-white" aria-hidden />}
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                         <span className={cn("text-ink", m.status === "NEW" ? "font-extrabold" : "font-semibold")}>{m.name}</span>
                         <span className="text-xs text-ink/65">{relativeFr(m.createdAt)}</span>
                       </span>
-                      <span className="block truncate text-sm text-ink/65">{m.email}{m.country ? ` · ${m.country}` : ""}</span>
+                      <span className="block truncate text-sm text-ink/65">{m.country ? `${countryLabel(m.country)} · ` : ""}{m.email}</span>
                       <span className="mt-1 line-clamp-2 block text-sm text-ink/75">{m.message}</span>
                     </span>
                     <span className="hidden shrink-0 sm:block"><Badge tone={MESSAGE_STATUS[m.status as MessageStatusKey].tone}>{MESSAGE_STATUS[m.status as MessageStatusKey].label}</Badge></span>

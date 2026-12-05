@@ -4,7 +4,7 @@ import { Archive, Inbox, Mail, MailOpen, MessageCircle, Phone, Trash2 } from "lu
 import { deleteMessageAction, setMessageStatusAction } from "@/actions/admin/inbox";
 import { ConfirmAction } from "@/components/admin/Confirm";
 import { MessageReply } from "@/components/admin/MessageReply";
-import { Badge, Card, CardHeader, PageHeader, buttonCls, dateFr } from "@/components/admin/ui";
+import { Avatar, Badge, Card, CardHeader, PageHeader, buttonCls, dateFr } from "@/components/admin/ui";
 import { MESSAGE_STATUS } from "@/lib/admin/labels";
 import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
@@ -27,6 +27,7 @@ export default async function MessageDetail({ params }: { params: Promise<{ id: 
       <PageHeader
         back={{ href: "/messages", label: "Tous les messages" }}
         title={m.name}
+        avatar={<Avatar name={m.name} size="xl" className="hidden sm:inline-flex" />}
         description={
           <span className="flex flex-wrap items-center gap-2">
             <Badge tone={MESSAGE_STATUS[m.status].tone}>{MESSAGE_STATUS[m.status].label}</Badge>

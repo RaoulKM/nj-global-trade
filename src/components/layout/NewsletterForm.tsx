@@ -3,7 +3,7 @@
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import { subscribeNewsletter } from "@/actions/public";
+import { sendNewsletter as subscribeNewsletter } from "@/lib/post-form";
 
 /**
  * Newsletter (footer, présent sur toutes les pages) : volontairement sans librairie

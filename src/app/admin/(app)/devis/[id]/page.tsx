@@ -4,7 +4,7 @@ import { CheckCircle2, Mail, MessageCircle, Paperclip, PencilLine, RefreshCw, St
 import { deleteDevisAction } from "@/actions/admin/devis";
 import { ConfirmAction } from "@/components/admin/Confirm";
 import { DevisNoteForm, DevisReply, DevisStatusForm } from "@/components/admin/DevisPanels";
-import { Badge, Card, CardHeader, PageHeader, dateFr, relativeFr } from "@/components/admin/ui";
+import { Avatar, Badge, Card, CardHeader, PageHeader, countryLabel, dateFr, firstName, relativeFr } from "@/components/admin/ui";
 import { DEVIS_STATUS, DEVIS_STATUS_KEYS } from "@/lib/admin/labels";
 import { requireUser } from "@/lib/admin/session";
 import { allTemplates } from "@/lib/admin/templates";
@@ -36,7 +36,7 @@ export default async function DevisDetail({ params }: { params: Promise<{ id: st
     ["Quantité", d.quantity],
     ["Budget", d.budget],
     ["Destination", d.destination],
-    ["Pays du client", d.country],
+    ["Pays du client", countryLabel(d.country)],
     ["Entreprise", d.company],
     ["Langue", d.locale === "en" ? "Anglais" : "Français"],
   ];
@@ -46,12 +46,14 @@ export default async function DevisDetail({ params }: { params: Promise<{ id: st
       <PageHeader
         back={{ href: "/devis", label: "Toutes les demandes" }}
         title={d.name}
+        avatar={<Avatar name={d.name} size="xl" className="hidden sm:inline-flex" />}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-sm font-bold text-ink">{d.reference}</span>
+            {d.country && <span className="text-sm font-semibold text-ink/70">{countryLabel(d.country)}</span>}
+            <span className="font-mono text-sm font-bold text-ink/70">{d.reference}</span>
             <Badge tone={DEVIS_STATUS[d.status].tone}>{DEVIS_STATUS[d.status].label}</Badge>
-            {d.qualified ? <Badge tone="green">Qualifiée</Badge> : <Badge tone="gold">À compléter</Badge>}
-            <span className="text-sm text-ink/65">reçue le {dateFr(d.createdAt)}</span>
+            {d.qualified ? <Badge tone="green">Demande complète</Badge> : <Badge tone="gold">Infos à demander</Badge>}
+            <span className="text-sm text-ink/65">a écrit {relativeFr(d.createdAt)}</span>
           </span>
         }
         actions={
@@ -72,17 +74,17 @@ export default async function DevisDetail({ params }: { params: Promise<{ id: st
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Demande du client" />
+            <CardHeader title={`Ce que ${firstName(d.name)} recherche`} />
             <dl className="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
               {rows.filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} className={k === "Besoin" ? "sm:col-span-2" : undefined}>
-                  <dt className="text-xs font-bold uppercase tracking-wider text-ink/65">{k}</dt>
+                  <dt className="text-[13px] font-semibold text-ink/65">{k}</dt>
                   <dd className="mt-1 text-[15px] text-ink">{v}</dd>
                 </div>
               ))}
               {d.details && (
                 <div className="sm:col-span-2">
-                  <dt className="text-xs font-bold uppercase tracking-wider text-ink/65">Détails</dt>
+                  <dt className="text-[13px] font-semibold text-ink/65">Détails</dt>
                   <dd className="mt-1 whitespace-pre-wrap rounded-xl bg-neutral-50 p-4 text-[15px] leading-relaxed text-ink">{d.details}</dd>
                 </div>
               )}
@@ -97,14 +99,14 @@ export default async function DevisDetail({ params }: { params: Promise<{ id: st
           </Card>
 
           <Card>
-            <CardHeader title="Répondre au client" description="Un modèle est déjà rempli avec son nom, sa référence et son besoin." />
+            <CardHeader title={`Répondre à ${firstName(d.name)}`} description="Un message est déjà prêt avec son prénom, sa référence et son besoin. Relisez, personnalisez, envoyez." />
             <div className="p-5">
               <DevisReply id={d.id} email={d.email} whatsapp={d.whatsapp} templates={templates} locale={d.locale} />
             </div>
           </Card>
 
           <Card>
-            <CardHeader title="Historique" description="Changements, notes internes et réponses envoyées." />
+            <CardHeader title="L'histoire de cette demande" description="Qui a fait quoi, et quand. Les notes restent entre vous." />
             <div className="p-5">
               <DevisNoteForm id={d.id} />
               <ol className="mt-6 space-y-5 border-l-2 border-ink/10 pl-5">
@@ -112,11 +114,12 @@ export default async function DevisDetail({ params }: { params: Promise<{ id: st
                   const Icon = ACTIVITY_ICON[a.type as keyof typeof ACTIVITY_ICON] ?? PencilLine;
                   return (
                     <li key={a.id} className="relative">
-                      <span className="absolute -left-[31px] top-0 flex size-5 items-center justify-center rounded-full bg-white ring-2 ring-ink/10">
-                        <Icon className="size-3 text-ink/65" aria-hidden />
+                      <span className="absolute -left-[35px] top-0">
+                        <Avatar name={a.user?.name ?? "NJ Global"} size="sm" />
                       </span>
-                      <p className="text-xs text-ink/65">
-                        <span className="font-bold text-ink/70">{a.user?.name ?? "Système"}</span> · {relativeFr(a.createdAt)}
+                      <p className="flex items-center gap-1.5 text-xs text-ink/65">
+                        <Icon className="size-3.5 text-ink/65" aria-hidden />
+                        <span className="font-bold text-ink/75">{a.user?.name ?? "L'équipe"}</span> · {relativeFr(a.createdAt)}
                       </p>
                       <p className={`mt-1 whitespace-pre-wrap text-sm ${a.type === "note" ? "rounded-xl bg-brand-50 p-3 text-ink" : "text-ink/80"}`}>{a.message}</p>
                     </li>
@@ -127,7 +130,7 @@ export default async function DevisDetail({ params }: { params: Promise<{ id: st
                     <CheckCircle2 className="size-3 text-ink" aria-hidden />
                   </span>
                   <p className="text-xs text-ink/65">{dateFr(d.createdAt)}</p>
-                  <p className="mt-1 text-sm text-ink/80">Demande reçue depuis le site ({d.locale === "en" ? "version anglaise" : "version française"}).</p>
+                  <p className="mt-1 text-sm text-ink/80">{firstName(d.name)} a envoyé sa demande depuis le site ({d.locale === "en" ? "version anglaise" : "version française"}).</p>
                 </li>
               </ol>
             </div>
@@ -136,7 +139,7 @@ export default async function DevisDetail({ params }: { params: Promise<{ id: st
 
         <aside className="space-y-6">
           <Card>
-            <CardHeader title="Contact" />
+            <CardHeader title={`Joindre ${firstName(d.name)}`} />
             <div className="space-y-3 p-5 text-[15px]">
               <a href={`https://wa.me/${d.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl bg-[#0e7a5f]/10 px-3 py-2.5 font-bold text-[#0b664f] hover:bg-[#0e7a5f]/15">
                 <MessageCircle className="size-5" aria-hidden /> {d.whatsapp}
@@ -151,7 +154,7 @@ export default async function DevisDetail({ params }: { params: Promise<{ id: st
             </div>
           </Card>
           <Card>
-            <CardHeader title="Suivi" />
+            <CardHeader title="Où en est-on ?" />
             <div className="p-5">
               <DevisStatusForm
                 id={d.id}

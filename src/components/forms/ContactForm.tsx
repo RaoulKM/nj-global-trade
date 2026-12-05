@@ -6,7 +6,7 @@ import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { submitContact } from "@/actions/public";
+import { sendContact as submitContact } from "@/lib/post-form";
 import { contactSchema, type ContactInput } from "@/lib/validations";
 import { CountrySelect, Field, Honeypot, TextArea, TextInput } from "./fields";
 import { ConsentNote, SendFallback } from "./FormHelpers";

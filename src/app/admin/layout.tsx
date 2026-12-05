@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0a0a0a" };
+export const viewport: Viewport = { themeColor: "#fffdf8" };
 
 /**
  * Layout racine du dashboard (servi sur ADMIN_URL, ex: admin.njglobaltrade.com).
@@ -19,7 +19,7 @@ export const viewport: Viewport = { themeColor: "#0a0a0a" };
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${manrope.variable} ${shoulders.variable}`}>
-      <body className="min-h-screen bg-[#f6f5f1] font-sans text-ink antialiased">{children}</body>
+      <body className="min-h-screen bg-[#f7f3ea] font-sans text-ink antialiased">{children}</body>
     </html>
   );
 }

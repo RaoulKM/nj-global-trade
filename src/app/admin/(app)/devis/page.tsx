@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Download, Paperclip } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { FilterTabs, Pager, SearchBox } from "@/components/admin/ListControls";
-import { Badge, ButtonLink, Card, EmptyState, PageHeader, relativeFr } from "@/components/admin/ui";
+import { Avatar, Badge, ButtonLink, Card, EmptyState, PageHeader, countryLabel, relativeFr } from "@/components/admin/ui";
 import { DEVIS_STATUS, DEVIS_STATUS_KEYS, type DevisStatusKey } from "@/lib/admin/labels";
 import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
@@ -57,7 +57,7 @@ export default async function DevisList({ searchParams }: { searchParams: Promis
     <>
       <PageHeader
         title="Demandes de devis"
-        description="Toutes les demandes envoyées depuis le site. Ouvrez une demande pour répondre au client et suivre son avancement."
+        description="Chaque ligne, c'est un client qui compte sur vous. Ouvrez une demande pour lui répondre et suivre son projet."
         actions={
           <a href={`/export/devis${q ? `?q=${encodeURIComponent(q)}` : ""}`} download className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ink/15 bg-white px-4 text-sm font-bold hover:bg-neutral-50">
             <Download className="size-4" aria-hidden /> Exporter (CSV)
@@ -81,7 +81,7 @@ export default async function DevisList({ searchParams }: { searchParams: Promis
               Mes demandes{sp.moi && <span className="sr-only"> (filtre actif)</span>}
             </Link>
             <Link href={qs({ qualifie: sp.qualifie ? undefined : "1", page: undefined })} className={cn("rounded-full border px-3.5 py-1.5 font-bold", sp.qualifie ? "border-ink bg-ink text-white" : "border-ink/15 bg-white text-ink/70")}>
-              Qualifiées uniquement{sp.qualifie && <span className="sr-only"> (filtre actif)</span>}
+              Complètes uniquement{sp.qualifie && <span className="sr-only"> (filtre actif)</span>}
             </Link>
             {(q || sp.moi || sp.qualifie) && <Link href={qs({ q: undefined, moi: undefined, qualifie: undefined, page: undefined })} className="px-2 py-1.5 font-bold text-brand-700 hover:underline">Effacer les filtres</Link>}
           </div>
@@ -91,7 +91,8 @@ export default async function DevisList({ searchParams }: { searchParams: Promis
       <Card>
         {items.length === 0 ? (
           <EmptyState
-            title={q || status || sp.moi || sp.qualifie ? "Aucune demande ne correspond" : "Aucune demande pour l'instant"}
+            emoji={q || status || sp.moi || sp.qualifie ? "🔎" : "📭"}
+            title={q || status || sp.moi || sp.qualifie ? "Aucune demande ne correspond" : "Pas encore de demande"}
             text={q || status ? "Modifiez la recherche ou les filtres." : "Les demandes envoyées depuis le formulaire de devis du site apparaîtront ici."}
             action={q || status ? <ButtonLink href="/devis" variant="secondary">Tout afficher</ButtonLink> : undefined}
           />
@@ -101,34 +102,45 @@ export default async function DevisList({ searchParams }: { searchParams: Promis
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Demandes de devis</caption>
-                <thead className="border-b border-ink/10 text-xs uppercase tracking-wider text-ink/65">
+                <thead className="border-b border-[#ebe5d8] text-[13px] text-ink/60">
                   <tr>
                     <th scope="col" className="px-5 py-3 font-bold">Client</th>
-                    <th scope="col" className="px-3 py-3 font-bold">Besoin</th>
+                    <th scope="col" className="px-3 py-3 font-bold">Son besoin</th>
                     <th scope="col" className="px-3 py-3 font-bold">Statut</th>
-                    <th scope="col" className="px-3 py-3 font-bold">Responsable</th>
+                    <th scope="col" className="px-3 py-3 font-bold">Qui s&apos;en occupe</th>
                     <th scope="col" className="px-5 py-3 text-right font-bold">Reçue</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink/10">
+                <tbody className="divide-y divide-[#f0ebe0]">
                   {items.map((d) => (
-                    <tr key={d.id} className={cn("group relative transition hover:bg-brand-50", d.status === "NEW" && "bg-cinnabar-50/40")}>
+                    <tr key={d.id} className={cn("group relative transition hover:bg-[#faf6ec]", d.status === "NEW" && "bg-[#fffaf0]")}>
                       <td className="px-5 py-3.5">
-                        <Link href={`/devis/${d.id}`} className="font-bold text-ink after:absolute after:inset-0 hover:underline">
-                          {d.name}
-                        </Link>
-                        <span className="block text-xs text-ink/65">{d.reference} · {d.country}</span>
+                        <span className="flex items-center gap-3">
+                          <Avatar name={d.name} />
+                          <span>
+                            <Link href={`/devis/${d.id}`} className="font-bold text-ink after:absolute after:inset-0 hover:underline">
+                              {d.name}
+                            </Link>
+                            <span className="block text-xs text-ink/60">{countryLabel(d.country)} · {d.reference}</span>
+                          </span>
+                        </span>
                       </td>
                       <td className="max-w-xs px-3 py-3.5">
                         <span className="line-clamp-1 text-ink/80">{d.product}</span>
                         <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
                           {d.service && <Badge>{d.service.titleFr}</Badge>}
-                          {d.qualified ? <Badge tone="green">Qualifiée</Badge> : <Badge tone="gold">À compléter</Badge>}
+                          {d.qualified ? <Badge tone="green">Complète</Badge> : <Badge tone="gold">Infos à demander</Badge>}
                           {d.attachmentUrl && <Paperclip className="size-3.5 text-ink/65" aria-label="Pièce jointe" />}
                         </span>
                       </td>
                       <td className="px-3 py-3.5"><Badge tone={DEVIS_STATUS[d.status].tone}>{DEVIS_STATUS[d.status].label}</Badge></td>
-                      <td className="px-3 py-3.5 text-ink/70">{d.assignedTo?.name ?? <span className="text-ink/65">—</span>}</td>
+                      <td className="px-3 py-3.5 text-ink/70">
+                        {d.assignedTo ? (
+                          <span className="flex items-center gap-2"><Avatar name={d.assignedTo.name} size="sm" />{d.assignedTo.name.split(" ")[0]}</span>
+                        ) : (
+                          <span className="text-ink/65">Personne encore</span>
+                        )}
+                      </td>
                       <td className="whitespace-nowrap px-5 py-3.5 text-right text-ink/65">{relativeFr(d.createdAt)}</td>
                     </tr>
                   ))}
@@ -136,16 +148,19 @@ export default async function DevisList({ searchParams }: { searchParams: Promis
               </table>
             </div>
             {/* Cartes (mobile) */}
-            <ul className="divide-y divide-ink/10 md:hidden">
+            <ul className="divide-y divide-[#f0ebe0] md:hidden">
               {items.map((d) => (
                 <li key={d.id}>
-                  <Link href={`/devis/${d.id}`} className="block px-4 py-4 hover:bg-brand-50">
-                    <span className="flex items-start justify-between gap-3">
-                      <span className="font-bold text-ink">{d.name}</span>
-                      <Badge tone={DEVIS_STATUS[d.status].tone}>{DEVIS_STATUS[d.status].label}</Badge>
+                  <Link href={`/devis/${d.id}`} className="flex gap-3 px-4 py-4 hover:bg-[#faf6ec]">
+                    <Avatar name={d.name} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="font-bold text-ink">{d.name}</span>
+                        <Badge tone={DEVIS_STATUS[d.status].tone}>{DEVIS_STATUS[d.status].label}</Badge>
+                      </span>
+                      <span className="mt-0.5 block text-xs text-ink/60">{countryLabel(d.country)} · {relativeFr(d.createdAt)}</span>
+                      <span className="mt-1.5 line-clamp-2 block text-sm text-ink/75">{d.product}</span>
                     </span>
-                    <span className="mt-0.5 block text-xs text-ink/65">{d.reference} · {d.country} · {relativeFr(d.createdAt)}</span>
-                    <span className="mt-1.5 line-clamp-2 block text-sm text-ink/75">{d.product}</span>
                   </Link>
                 </li>
               ))}

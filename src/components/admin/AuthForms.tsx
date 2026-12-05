@@ -42,8 +42,8 @@ export function LoginForm() {
   return (
     <form action={action} className="space-y-5" noValidate>
       <div>
-        <h1 className="display text-4xl leading-none">Connexion</h1>
-        <p className="mt-2 text-sm text-ink/65">Gérez les demandes et les contenus du site.</p>
+        <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.02em]">Content de vous revoir</h1>
+        <p className="mt-2 text-sm text-ink/65">Connectez-vous pour retrouver les demandes de vos clients.</p>
       </div>
       <FormAlert state={state} />
       <div>
@@ -78,7 +78,7 @@ export function ForgotForm() {
   return (
     <form action={action} className="space-y-5" noValidate>
       <div>
-        <h1 className="display text-4xl leading-none">Mot de passe oublié</h1>
+        <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.02em]">Mot de passe oublié</h1>
         <p className="mt-2 text-sm text-ink/65">Indiquez votre email : nous vous envoyons un lien pour en choisir un nouveau.</p>
       </div>
       <FormAlert state={state} />
@@ -104,7 +104,7 @@ export function ResetForm({ token }: { token: string }) {
   return (
     <form action={action} className="space-y-5" noValidate>
       <div>
-        <h1 className="display text-4xl leading-none">Nouveau mot de passe</h1>
+        <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.02em]">Nouveau mot de passe</h1>
         <p className="mt-2 text-sm text-ink/65">Choisissez un mot de passe que vous n&apos;utilisez nulle part ailleurs.</p>
       </div>
       <FormAlert state={state} />
