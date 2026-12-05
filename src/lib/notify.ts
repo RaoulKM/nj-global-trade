@@ -1,6 +1,9 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { adminUrl, emailLayout, sendEmail } from "@/lib/email";
+import { countryName } from "@/lib/countries";
+
+const pays = (c: string | null, locale = "fr") => (c && /^[A-Z]{2}$/.test(c) ? countryName(c, locale === "en" ? "en" : "fr") : c);
 
 /**
  * Notifications par email
@@ -34,13 +37,13 @@ type DevisForMail = {
 export async function notifyNewDevis(d: DevisForMail) {
   const to = await teamAddress();
   if (to) {
-    const mail = emailLayout(
-      `Nouvelle demande de devis ${d.reference}`,
+    const mail = await emailLayout(
+      `${d.name} attend votre devis`,
       [
         ["Client", d.company ? `${d.name} (${d.company})` : d.name],
         ["WhatsApp", d.whatsapp],
         ["Email", d.email],
-        ["Pays", d.country],
+        ["Pays", pays(d.country)],
         ["Pôle", d.service?.titleFr],
         ["Besoin", d.product],
         ["Quantité", d.quantity],
@@ -49,16 +52,18 @@ export async function notifyNewDevis(d: DevisForMail) {
         ["Détails", d.details],
         ["Qualifiée", d.qualified ? "Oui" : "Non (à compléter)"],
       ],
-      { label: "Ouvrir dans le dashboard", url: adminUrl(`/devis/${d.id}`) },
+      { label: "Répondre depuis le dashboard", url: adminUrl(`/devis/${d.id}`) },
+      undefined,
+      { eyebrow: `Nouvelle demande de devis · ${d.reference}`, preheader: `${d.product} — ${pays(d.country)}` },
     );
-    await sendEmail({ to, subject: `🟡 Devis ${d.reference} — ${d.name} (${d.country})`, replyTo: d.email ?? undefined, ...mail });
+    await sendEmail({ to, subject: `🟡 Devis ${d.reference} — ${d.name} (${pays(d.country)})`, replyTo: d.email ?? undefined, ...mail });
   }
 
   // Accusé de réception au client (s'il a donné son email)
   if (d.email) {
     const en = d.locale === "en";
-    const mail = emailLayout(
-      en ? "We have received your request" : "Nous avons bien reçu votre demande",
+    const mail = await emailLayout(
+      en ? "Request received" : "Demande bien reçue",
       [
         [en ? "Reference" : "Référence", d.reference],
         [en ? "Your need" : "Votre besoin", d.product],
@@ -67,6 +72,7 @@ export async function notifyNewDevis(d: DevisForMail) {
       en
         ? `Hello ${d.name}, thank you for your request. A NJ Global Trade advisor will contact you within 24 to 48 hours, by WhatsApp or email. Keep your reference for any follow-up.`
         : `Bonjour ${d.name}, merci pour votre demande. Un conseiller NJ Global Trade vous recontacte sous 24 à 48 h, par WhatsApp ou par email. Conservez votre référence pour tout suivi.`,
+      { eyebrow: en ? `Quote request · ${d.reference}` : `Demande de devis · ${d.reference}`, locale: d.locale },
     );
     await sendEmail({
       to: d.email,
@@ -80,15 +86,17 @@ export async function notifyNewDevis(d: DevisForMail) {
 export async function notifyNewMessage(m: { id: string; name: string; email: string; phone: string | null; country: string | null; message: string }) {
   const to = await teamAddress();
   if (!to) return;
-  const mail = emailLayout(
-    `Nouveau message de ${m.name}`,
+  const mail = await emailLayout(
+    `${m.name} vous a écrit`,
     [
       ["Email", m.email],
       ["Téléphone", m.phone],
-      ["Pays", m.country],
+      ["Pays", pays(m.country)],
       ["Message", m.message],
     ],
-    { label: "Ouvrir dans le dashboard", url: adminUrl(`/messages/${m.id}`) },
+    { label: "Répondre depuis le dashboard", url: adminUrl(`/messages/${m.id}`) },
+    undefined,
+    { eyebrow: "Nouveau message · formulaire de contact", preheader: m.message.slice(0, 120) },
   );
   await sendEmail({ to, subject: `✉️ Message de ${m.name}`, replyTo: m.email, ...mail });
 }

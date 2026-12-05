@@ -104,8 +104,8 @@ export async function testEmailAction(to?: string): Promise<CheckResult> {
     checks.push({ label: "Destinataire du test", status: "fail", detail: `Adresse invalide : ${dest}` });
     return result(checks);
   }
-  const { html, text } = emailLayout(
-    "Test d'envoi réussi ✓",
+  const { html, text } = await emailLayout(
+    "Ça marche !",
     [
       ["Expéditeur", fromAddr],
       ["Destinataire", dest],
@@ -114,6 +114,7 @@ export async function testEmailAction(to?: string): Promise<CheckResult> {
     ],
     undefined,
     "Si vous lisez ce message, les emails du site NJ Global Trade fonctionnent : notifications de devis, accusés de réception et réponses aux clients.",
+    { eyebrow: "Paramètres · Test d'envoi" },
   );
   const sent = await sendEmailDetailed({ to: dest, subject: "Test des emails · NJ Global Trade", html, text });
   checks.push(

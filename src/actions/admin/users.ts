@@ -21,8 +21,8 @@ async function sendAccessLink(user: { id: string; name: string; email: string },
   const url = adminUrl(`/reinitialiser?token=${token}`);
   const mail =
     kind === "invite"
-      ? emailLayout("Votre accès au dashboard NJ Global Trade", [["Identifiant", user.email]], { label: "Choisir mon mot de passe", url }, `Bonjour ${user.name}, ${from} vous a créé un accès au dashboard de NJ Global Trade. Choisissez votre mot de passe (lien valable 48 h).`)
-      : emailLayout("Réinitialiser votre mot de passe", [], { label: "Choisir un nouveau mot de passe", url }, `Bonjour ${user.name}, ${from} a demandé la réinitialisation de votre mot de passe. Le lien est valable 1 heure.`);
+      ? await emailLayout("Bienvenue dans l'équipe", [["Identifiant", user.email]], { label: "Choisir mon mot de passe", url }, `Bonjour ${user.name}, ${from} vous a créé un accès au dashboard de NJ Global Trade. Choisissez votre mot de passe pour commencer (lien valable 48 h).`, { eyebrow: "Espace équipe · Invitation" })
+      : await emailLayout("Nouveau mot de passe", [], { label: "Choisir un nouveau mot de passe", url }, `Bonjour ${user.name}, ${from} a demandé la réinitialisation de votre mot de passe. Le lien est valable 1 heure.`, { eyebrow: "Espace équipe · Sécurité" });
   const sent = await sendEmail({ to: user.email, subject: kind === "invite" ? "Votre accès au dashboard NJ Global Trade" : "NJ Global Trade — nouveau mot de passe", ...mail });
   return { sent, url };
 }

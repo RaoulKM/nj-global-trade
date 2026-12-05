@@ -1,8 +1,9 @@
 "use client";
 
-import { Copy, Mail, MessageCircle, Send } from "lucide-react";
+import { Copy, Mail, MessageCircle } from "lucide-react";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { addDevisNoteAction, logWhatsappAction, sendDevisEmailAction, updateDevisAction } from "@/actions/admin/devis";
+import { addDevisNoteAction, logWhatsappAction, updateDevisAction } from "@/actions/admin/devis";
+import { EmailComposer } from "./EmailComposer";
 import type { ActionState } from "@/lib/admin/form";
 import { cn } from "@/lib/utils";
 import { FormAlert, SubmitButton } from "./forms";
@@ -58,30 +59,54 @@ export function DevisNoteForm({ id }: { id: string }) {
 type Template = { key: string; label: string; subject: string; body: string };
 
 /**
- * Réponse au client : modèle pré-rempli (dans sa langue), modifiable,
- * envoyé par email depuis le dashboard ou ouvert dans WhatsApp.
+ * Réponse au client :
+ * - email : fenêtre « Nouveau message » (modèles, mise en forme, aperçu, envoi)
+ * - WhatsApp : modèle pré-rempli (dans sa langue), modifiable, ouvert dans WhatsApp ou copié
  */
-export function DevisReply({ id, email, whatsapp, templates, locale }: { id: string; email: string | null; whatsapp: string; templates: Template[]; locale: string }) {
-  const [state, action] = useActionState<ActionState, FormData>(sendDevisEmailAction, null);
+export function DevisReply({ id, email, whatsapp, templates, locale, clientName }: { id: string; email: string | null; whatsapp: string; templates: Template[]; locale: string; clientName: string }) {
   const [tpl, setTpl] = useState(templates[0]);
-  const [subject, setSubject] = useState(templates[0].subject);
   const [body, setBody] = useState(templates[0].body);
   const [copied, setCopied] = useState(false);
   const uid = useId();
 
   const pick = (t: Template) => {
     setTpl(t);
-    setSubject(t.subject);
     setBody(t.body);
   };
   const digits = whatsapp.replace(/\D/g, "");
   const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(body)}`;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <div className="rounded-2xl bg-[#faf6ec] p-4">
+        <p className="text-[15px] font-extrabold text-ink">Par email</p>
+        {email ? (
+          <>
+            <p className="mb-3 mt-0.5 text-sm text-ink/70">
+              Un message aux couleurs de NJ Global Trade, avec modèles, mise en forme et aperçu avant l&apos;envoi. Langue du client : {locale === "en" ? "anglais" : "français"}.
+            </p>
+            <EmailComposer
+              kind="devis"
+              id={id}
+              to={email}
+              subject={templates[0].subject}
+              templates={templates}
+              clientName={clientName}
+              trigger={
+                <>
+                  <Mail className="size-4" aria-hidden /> Écrire un email
+                </>
+              }
+            />
+          </>
+        ) : (
+          <p className="mt-0.5 text-sm text-ink/70">Ce client n&apos;a pas donné d&apos;email : répondez-lui par WhatsApp.</p>
+        )}
+      </div>
+
       <div>
-        <p className="mb-2 text-sm font-bold">Modèle <span className="font-normal text-ink/65">(langue du client : {locale === "en" ? "anglais" : "français"})</span></p>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Modèles de réponse">
+        <p className="text-[15px] font-extrabold text-ink">Par WhatsApp</p>
+        <div className="mb-3 mt-2 flex flex-wrap gap-2" role="group" aria-label="Modèles WhatsApp">
           {templates.map((t) => (
             <button
               key={t.key}
@@ -89,7 +114,7 @@ export function DevisReply({ id, email, whatsapp, templates, locale }: { id: str
               onClick={() => pick(t)}
               aria-pressed={tpl.key === t.key}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-sm font-bold transition",
+                "rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition",
                 tpl.key === t.key ? "border-ink bg-ink text-white" : "border-ink/15 bg-white text-ink/70 hover:border-ink/40",
               )}
             >
@@ -97,30 +122,9 @@ export function DevisReply({ id, email, whatsapp, templates, locale }: { id: str
             </button>
           ))}
         </div>
-      </div>
-
-      <form action={action} className="space-y-3">
-        <input type="hidden" name="id" value={id} />
-        <div>
-          <label htmlFor={`${uid}-sub`} className="mb-1.5 block text-sm font-bold">Objet</label>
-          <input id={`${uid}-sub`} name="subject" value={subject} onChange={(e) => setSubject(e.target.value)} className={inputCls} />
-        </div>
-        <div>
-          <label htmlFor={`${uid}-body`} className="mb-1.5 block text-sm font-bold">Message</label>
-          <textarea id={`${uid}-body`} name="body" rows={11} value={body} onChange={(e) => setBody(e.target.value)} className={`${inputCls} leading-relaxed`} />
-          <p className="mt-1.5 text-[13px] text-ink/65">Remplacez les « … » par vos montants et délais avant d&apos;envoyer.</p>
-        </div>
-        <FormAlert state={state} />
-        <div className="flex flex-wrap gap-2">
-          {email ? (
-            <SubmitButton pendingLabel="Envoi…">
-              <Send className="size-4" aria-hidden /> Envoyer par email
-            </SubmitButton>
-          ) : (
-            <p className="flex items-center gap-2 rounded-xl bg-ink/5 px-3 text-sm text-ink/65">
-              <Mail className="size-4" aria-hidden /> Pas d&apos;email : répondez par WhatsApp
-            </p>
-          )}
+        <label htmlFor={`${uid}-wa`} className="sr-only">Message WhatsApp</label>
+        <textarea id={`${uid}-wa`} rows={8} value={body} onChange={(e) => setBody(e.target.value)} className={`${inputCls} leading-relaxed`} />
+        <div className="mt-3 flex flex-wrap gap-2">
           <a
             href={waUrl}
             target="_blank"
@@ -147,7 +151,7 @@ export function DevisReply({ id, email, whatsapp, templates, locale }: { id: str
             <Copy className="size-4" aria-hidden /> {copied ? "Copié !" : "Copier"}
           </button>
         </div>
-      </form>
+      </div>
     </div>
   );
 }

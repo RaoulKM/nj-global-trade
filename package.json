@@ -21,6 +21,11 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
     "@prisma/client": "^6.19.3",
+    "@tiptap/extension-highlight": "^3.35.1",
+    "@tiptap/extension-text-align": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.1",
@@ -35,6 +40,7 @@
     "react-dom": "19.1.0",
     "react-hook-form": "^7.92.0",
     "resend": "^6.41.0",
+    "sanitize-html": "^2.18.2",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
@@ -48,6 +54,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "prisma": "^6.19.3",

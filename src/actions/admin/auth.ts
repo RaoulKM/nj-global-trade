@@ -69,11 +69,12 @@ export async function requestResetAction(_: FormState, formData: FormData): Prom
   });
 
   const url = adminUrl(`/reinitialiser?token=${token}`);
-  const mail = emailLayout(
-    "Réinitialiser votre mot de passe",
+  const mail = await emailLayout(
+    "Nouveau mot de passe",
     [],
     { label: "Choisir un nouveau mot de passe", url },
     `Bonjour ${user.name}, une réinitialisation du mot de passe du dashboard NJ Global Trade a été demandée. Le lien est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.`,
+    { eyebrow: "Espace équipe · Sécurité" },
   );
   await sendEmail({ to: user.email, subject: "NJ Global Trade — réinitialisation du mot de passe", ...mail });
   return done;

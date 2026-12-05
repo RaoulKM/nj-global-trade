@@ -1,29 +1,28 @@
 "use client";
 
-import { Send } from "lucide-react";
-import { useActionState, useId } from "react";
-import { replyMessageAction } from "@/actions/admin/inbox";
-import type { ActionState } from "@/lib/admin/form";
-import { FormAlert, SubmitButton } from "./forms";
-import { inputCls } from "./ui-classes";
+import { Mail } from "lucide-react";
+import { EmailComposer } from "./EmailComposer";
 
-export function MessageReply({ id, subject, greeting }: { id: string; subject: string; greeting: string }) {
-  const [state, action] = useActionState<ActionState, FormData>(replyMessageAction, null);
-  const uid = useId();
+/** Réponse à un message du formulaire de contact : fenêtre « Nouveau message » */
+export function MessageReply({ id, to, subject, greeting, clientName }: { id: string; to: string; subject: string; greeting: string; clientName: string }) {
   return (
-    <form action={action} className="space-y-3">
-      <input type="hidden" name="id" value={id} />
-      <div>
-        <label htmlFor={`${uid}-s`} className="mb-1.5 block text-sm font-bold">Objet</label>
-        <input id={`${uid}-s`} name="subject" defaultValue={subject} className={inputCls} />
-      </div>
-      <div>
-        <label htmlFor={`${uid}-b`} className="mb-1.5 block text-sm font-bold">Réponse</label>
-        <textarea id={`${uid}-b`} name="body" rows={8} defaultValue={`${greeting}\n\n`} className={`${inputCls} leading-relaxed`} />
-        <p className="mt-1.5 text-[13px] text-ink/65">Votre nom et le message d&apos;origine sont ajoutés automatiquement en bas de l&apos;email.</p>
-      </div>
-      <FormAlert state={state} />
-      <SubmitButton pendingLabel="Envoi…"><Send className="size-4" aria-hidden /> Envoyer la réponse</SubmitButton>
-    </form>
+    <div className="rounded-2xl bg-[#faf6ec] p-4">
+      <p className="mb-3 text-sm text-ink/70">
+        Votre réponse part aux couleurs de NJ Global Trade, avec votre signature. Son message d&apos;origine est rappelé en bas de l&apos;email.
+      </p>
+      <EmailComposer
+        kind="message"
+        id={id}
+        to={to}
+        subject={subject}
+        initialText={`${greeting}\n\n`}
+        clientName={clientName}
+        trigger={
+          <>
+            <Mail className="size-4" aria-hidden /> Répondre par email
+          </>
+        }
+      />
+    </div>
   );
 }

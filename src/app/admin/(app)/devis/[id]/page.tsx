@@ -99,9 +99,9 @@ export default async function DevisDetail({ params }: { params: Promise<{ id: st
           </Card>
 
           <Card>
-            <CardHeader title={`Répondre à ${firstName(d.name)}`} description="Un message est déjà prêt avec son prénom, sa référence et son besoin. Relisez, personnalisez, envoyez." />
+            <CardHeader title={`Répondre à ${firstName(d.name)}`} description="Les messages sont déjà prêts avec son prénom, sa référence et son besoin. Relisez, personnalisez, envoyez." />
             <div className="p-5">
-              <DevisReply id={d.id} email={d.email} whatsapp={d.whatsapp} templates={templates} locale={d.locale} />
+              <DevisReply id={d.id} email={d.email} whatsapp={d.whatsapp} templates={templates} locale={d.locale} clientName={firstName(d.name)} />
             </div>
           </Card>
 

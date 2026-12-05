@@ -73,7 +73,7 @@ export default async function MessageDetail({ params }: { params: Promise<{ id: 
           <Card>
             <CardHeader title="Répondre" description={`L'email part vers ${m.email}.`} />
             <div className="p-5">
-              <MessageReply id={m.id} subject={en ? "Re: your message to NJ Global Trade" : "Re : votre message à NJ Global Trade"} greeting={en ? `Hello ${m.name.split(" ")[0]},` : `Bonjour ${m.name.split(" ")[0]},`} />
+              <MessageReply id={m.id} to={m.email} clientName={m.name.split(" ")[0]} subject={en ? "Re: your message to NJ Global Trade" : "Re : votre message à NJ Global Trade"} greeting={en ? `Hello ${m.name.split(" ")[0]},` : `Bonjour ${m.name.split(" ")[0]},`} />
             </div>
           </Card>
         </div>
