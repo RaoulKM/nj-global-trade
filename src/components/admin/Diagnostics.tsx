@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { CheckCircle2, CircleAlert, CircleX, ImageUp, Loader2, Mail } from "lucide-react";
 import { testCloudinaryAction, testEmailAction, type CheckResult } from "@/actions/admin/diagnostics";
-import { Card, CardHeader, buttonCls } from "./ui";
+import { Card, CardHeader, buttonCls, inputCls } from "./ui";
 import { cn } from "@/lib/utils";
 
 const ICON = {
@@ -12,7 +12,8 @@ const ICON = {
   fail: <CircleX className="mt-0.5 size-[18px] shrink-0 text-cinnabar-700" aria-label="Problème" />,
 };
 
-function Panel({ title, description, icon, button, run }: { title: string; description: string; icon: React.ReactNode; button: string; run: () => Promise<CheckResult> }) {
+function Panel({ title, description, icon, button, run, withRecipient }: { title: string; description: string; icon: React.ReactNode; button: string; run: (to?: string) => Promise<CheckResult>; withRecipient?: string }) {
+  const [to, setTo] = useState(withRecipient ?? "");
   const [res, setRes] = useState<CheckResult | null>(null);
   const [pending, start] = useTransition();
   const failed = res?.checks.some((c) => c.status === "fail");
@@ -21,10 +22,16 @@ function Panel({ title, description, icon, button, run }: { title: string; descr
     <Card>
       <CardHeader title={title} description={description} />
       <div className="px-5 pb-5">
+        {withRecipient !== undefined && (
+          <label className="mb-3 block">
+            <span className="mb-1 block text-[13px] font-semibold text-ink/65">Envoyer l&apos;email de test à</span>
+            <input type="email" value={to} onChange={(e) => setTo(e.target.value)} className={inputCls} placeholder="vous@gmail.com" />
+          </label>
+        )}
         <button
           type="button"
           disabled={pending}
-          onClick={() => start(async () => setRes(await run().catch((e) => ({ at: new Date().toISOString(), checks: [{ label: "Test impossible", status: "fail" as const, detail: String(e?.message ?? e) }] }))))}
+          onClick={() => start(async () => setRes(await run(withRecipient !== undefined ? to : undefined).catch((e) => ({ at: new Date().toISOString(), checks: [{ label: "Test impossible", status: "fail" as const, detail: String(e?.message ?? e) }] }))))}
           className={buttonCls("secondary")}
         >
           {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : icon}
@@ -53,12 +60,13 @@ function Panel({ title, description, icon, button, run }: { title: string; descr
   );
 }
 
-export function Diagnostics() {
+export function Diagnostics({ email }: { email: string }) {
   return (
     <div className="mb-8 grid gap-4 lg:grid-cols-2">
       <Panel
-        title="Emails (Resend)"
-        description="Vérifie la clé, l'expéditeur et le domaine, puis vous envoie un vrai email de test."
+        title="Emails"
+        description="Vérifie le service d'envoi (Gmail ou Resend) et l'expéditeur, puis envoie un vrai email de test."
+        withRecipient={email}
         icon={<Mail className="size-4" aria-hidden />}
         button="Tester les emails"
         run={testEmailAction}

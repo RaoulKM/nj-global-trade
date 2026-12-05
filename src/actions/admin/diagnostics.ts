@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { Resend } from "resend";
 import { requireUser } from "@/lib/admin/session";
-import { emailLayout, mailFrom, sendEmailDetailed } from "@/lib/email";
+import { emailLayout, mailFrom, mailProvider, sendEmailDetailed, smtpTransport } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -18,85 +18,118 @@ const result = (checks: Check[]): CheckResult => ({ checks, at: new Date().toISO
 
 /* ------------------------------- Emails ------------------------------- */
 
-export async function testEmailAction(): Promise<CheckResult> {
+const FREE_MAIL = /^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|aol|proton|protonmail|gmx|orange|free)\./i;
+
+export async function testEmailAction(to?: string): Promise<CheckResult> {
   const user = await requireUser("ADMIN");
   const checks: Check[] = [];
-  const key = process.env.RESEND_API_KEY;
+  const provider = mailProvider();
   const from = mailFrom();
   const fromAddr = from.match(/<([^>]+)>/)?.[1] ?? from;
   const fromDomain = fromAddr.split("@")[1]?.toLowerCase() ?? "";
 
-  if (!key) {
-    checks.push({ label: "Clé Resend (RESEND_API_KEY)", status: "fail", detail: "Absente : aucun email ne part. Ajoutez-la dans Vercel → Settings → Environment Variables, puis redéployez." });
+  if (provider === "none") {
+    checks.push({
+      label: "Service d'email",
+      status: "fail",
+      detail: "Aucun configuré. Sans domaine : ajoutez SMTP_USER (votre Gmail) et SMTP_PASS (mot de passe d'application) sur Vercel. Avec un domaine : RESEND_API_KEY et MAIL_FROM.",
+    });
     return result(checks);
   }
-  checks.push({ label: "Clé Resend (RESEND_API_KEY)", status: "ok", detail: `Présente (${mask(key)})` });
 
-  if (!process.env.MAIL_FROM) {
-    checks.push({ label: "Expéditeur (MAIL_FROM)", status: "warn", detail: `Absent : utilisation de ${from}. Les adresses @resend.dev ne peuvent écrire qu'au propriétaire du compte Resend.` });
-  } else if (fromDomain === "resend.dev") {
-    checks.push({ label: "Expéditeur (MAIL_FROM)", status: "warn", detail: `${fromAddr} : adresse de test Resend. Elle ne peut écrire qu'au propriétaire du compte : les clients ne recevront rien. Utilisez une adresse sur votre domaine vérifié.` });
-  } else {
-    checks.push({ label: "Expéditeur (MAIL_FROM)", status: "ok", detail: fromAddr });
-  }
-
-  // Domaine vérifié chez Resend ? (une clé limitée à l'envoi ne peut pas lister les domaines)
-  if (fromDomain && fromDomain !== "resend.dev") {
+  if (provider === "smtp") {
+    const host = process.env.SMTP_HOST || "smtp.gmail.com";
+    checks.push({ label: "Service d'email", status: "ok", detail: `SMTP ${host} avec le compte ${process.env.SMTP_USER}` });
+    checks.push({ label: "Expéditeur", status: "ok", detail: from });
     try {
-      const { data, error } = await new Resend(key).domains.list();
-      if (error) {
-        checks.push(
-          error.name === "restricted_api_key"
-            ? { label: `Domaine ${fromDomain}`, status: "warn", detail: "Clé « envoi seulement » : impossible de lire l'état du domaine. Le test d'envoi ci-dessous le confirmera." }
-            : error.name === "invalid_api_key"
-              ? { label: "Clé Resend", status: "fail", detail: "Clé refusée par Resend (invalide ou supprimée). Créez-en une nouvelle sur resend.com → API Keys." }
-              : { label: `Domaine ${fromDomain}`, status: "warn", detail: `Lecture impossible : ${error.message}` },
-        );
-      } else {
-        const d = data?.data.find((x) => fromDomain === x.name || fromDomain.endsWith(`.${x.name}`));
-        if (!d) checks.push({ label: `Domaine ${fromDomain}`, status: "fail", detail: "Ce domaine n'est pas ajouté dans votre compte Resend : ajoutez-le (resend.com → Domains) et placez les enregistrements DNS." });
-        else if (d.status === "verified") checks.push({ label: `Domaine ${d.name}`, status: "ok", detail: "Vérifié chez Resend" });
-        else checks.push({ label: `Domaine ${d.name}`, status: "fail", detail: `État « ${d.status} » : les enregistrements DNS (SPF/DKIM) ne sont pas encore validés.` });
-      }
+      await smtpTransport().verify();
+      checks.push({ label: "Connexion au serveur d'envoi", status: "ok", detail: "Identifiant et mot de passe acceptés" });
     } catch (e) {
-      checks.push({ label: `Domaine ${fromDomain}`, status: "warn", detail: `Resend injoignable : ${e instanceof Error ? e.message : e}` });
+      const msg = e instanceof Error ? e.message : String(e);
+      checks.push({
+        label: "Connexion au serveur d'envoi",
+        status: "fail",
+        detail: /535|Username and Password not accepted|BadCredentials|Invalid login/i.test(msg)
+          ? "Gmail refuse la connexion. SMTP_PASS doit être un « mot de passe d'application » (16 lettres) créé sur myaccount.google.com → Sécurité → Validation en 2 étapes → Mots de passe des applications. Le mot de passe normal du compte ne marche pas."
+          : `Échec : ${msg}`,
+      });
+      return result(checks);
+    }
+  } else {
+    const key = process.env.RESEND_API_KEY!;
+    checks.push({ label: "Service d'email", status: "ok", detail: `Resend (clé ${mask(key)})` });
+    if (FREE_MAIL.test(fromDomain)) {
+      checks.push({
+        label: `Expéditeur ${fromAddr}`,
+        status: "fail",
+        detail: `Resend ne peut pas envoyer depuis une adresse ${fromDomain} (ce domaine ne vous appartient pas). Sans domaine à vous, utilisez Gmail : ajoutez SMTP_USER et SMTP_PASS sur Vercel, le site passera automatiquement par Gmail.`,
+      });
+    } else if (fromDomain === "resend.dev") {
+      checks.push({ label: `Expéditeur ${fromAddr}`, status: "warn", detail: "Adresse de test Resend : elle n'écrit qu'au propriétaire du compte Resend. Les clients ne recevront rien." });
+    } else {
+      try {
+        const { data, error } = await new Resend(key).domains.list();
+        if (error) {
+          checks.push(
+            error.name === "invalid_api_key"
+              ? { label: "Clé Resend", status: "fail", detail: "Clé refusée (invalide ou supprimée). Créez-en une sur resend.com → API Keys." }
+              : { label: `Domaine ${fromDomain}`, status: "warn", detail: error.name === "restricted_api_key" ? "Clé « envoi seulement » : état du domaine non lisible, le test d'envoi le confirmera." : error.message },
+          );
+        } else {
+          const d = data?.data.find((x) => fromDomain === x.name || fromDomain.endsWith(`.${x.name}`));
+          checks.push(
+            !d
+              ? { label: `Domaine ${fromDomain}`, status: "fail", detail: "Pas ajouté dans votre compte Resend (resend.com → Domains), ou utilisez Gmail (SMTP_USER / SMTP_PASS)." }
+              : d.status === "verified"
+                ? { label: `Domaine ${d.name}`, status: "ok", detail: "Vérifié chez Resend" }
+                : { label: `Domaine ${d.name}`, status: "fail", detail: `État « ${d.status} » : enregistrements DNS pas encore validés.` },
+          );
+        }
+      } catch (e) {
+        checks.push({ label: `Domaine ${fromDomain}`, status: "warn", detail: `Resend injoignable : ${e instanceof Error ? e.message : e}` });
+      }
     }
   }
 
-  // Adresse qui reçoit les notifications
   const settings = await prisma.siteSettings.findUnique({ where: { id: "default" }, select: { notifyEmail: true, email: true } });
   const notify = settings?.notifyEmail || settings?.email || process.env.NOTIFY_EMAIL;
   checks.push(
     notify
-      ? { label: "Notifications envoyées à", status: "ok", detail: notify }
-      : { label: "Notifications envoyées à", status: "fail", detail: "Aucune adresse : remplissez « Email des notifications » ci-dessous." },
+      ? { label: "Les notifications (devis, messages) partent vers", status: "ok", detail: notify }
+      : { label: "Notifications", status: "fail", detail: "Aucune adresse : remplissez « Email des notifications » ci-dessous." },
   );
 
-  // Envoi réel vers l'administrateur connecté
+  const dest = (to ?? "").trim() || user.email;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dest)) {
+    checks.push({ label: "Destinataire du test", status: "fail", detail: `Adresse invalide : ${dest}` });
+    return result(checks);
+  }
   const { html, text } = emailLayout(
     "Test d'envoi réussi ✓",
     [
       ["Expéditeur", fromAddr],
-      ["Destinataire", user.email],
+      ["Destinataire", dest],
+      ["Service", provider === "smtp" ? "SMTP (Gmail)" : "Resend"],
       ["Notifications", notify ?? "—"],
     ],
     undefined,
     "Si vous lisez ce message, les emails du site NJ Global Trade fonctionnent : notifications de devis, accusés de réception et réponses aux clients.",
   );
-  const sent = await sendEmailDetailed({ to: user.email, subject: "Test des emails · NJ Global Trade", html, text });
+  const sent = await sendEmailDetailed({ to: dest, subject: "Test des emails · NJ Global Trade", html, text });
   checks.push(
     sent.ok
-      ? { label: `Email de test envoyé à ${user.email}`, status: "ok", detail: "Vérifiez votre boîte de réception (et les spams)." }
-      : { label: `Email de test vers ${user.email}`, status: "fail", detail: explainResend(sent.error ?? "") },
+      ? { label: `Email de test envoyé à ${dest}`, status: "ok", detail: "Vérifiez la boîte de réception (et les spams)." }
+      : { label: `Email de test vers ${dest}`, status: "fail", detail: explainSend(sent.error ?? "") },
   );
   return result(checks);
 }
 
-function explainResend(msg: string) {
-  if (/only send testing emails to your own email/i.test(msg)) return "Resend refuse : avec l'adresse de test resend.dev, seuls les emails vers le propriétaire du compte partent. Vérifiez votre domaine et changez MAIL_FROM.";
-  if (/domain is not verified|not verified/i.test(msg)) return "Resend refuse : le domaine de MAIL_FROM n'est pas vérifié. Terminez la vérification DNS sur resend.com → Domains.";
-  if (/invalid.*api.*key|api key is invalid/i.test(msg)) return "Clé Resend invalide : créez-en une nouvelle sur resend.com → API Keys et remplacez RESEND_API_KEY.";
-  if (/from/i.test(msg) && /invalid/i.test(msg)) return `Adresse d'expédition invalide. Format attendu : NJ Global Trade <contact@votre-domaine.com>. (${msg})`;
+function explainSend(msg: string) {
+  if (/only send testing emails to your own email/i.test(msg)) return "Resend refuse : sans domaine vérifié, il n'écrit qu'au propriétaire du compte. Utilisez Gmail (SMTP_USER / SMTP_PASS).";
+  if (/domain is not verified|not verified/i.test(msg)) return "Resend refuse : le domaine de l'expéditeur n'est pas vérifié. Sans domaine, utilisez Gmail (SMTP_USER / SMTP_PASS).";
+  if (/invalid.*api.*key|api key is invalid/i.test(msg)) return "Clé Resend invalide : créez-en une nouvelle sur resend.com → API Keys.";
+  if (/535|Username and Password not accepted/i.test(msg)) return "Gmail refuse l'identifiant : utilisez un mot de passe d'application dans SMTP_PASS.";
+  if (/Daily user sending limit|limit exceeded/i.test(msg)) return "Limite d'envoi Gmail atteinte pour aujourd'hui (environ 500 emails/jour). Réessayez demain.";
   return msg || "Échec inconnu";
 }
 

@@ -44,7 +44,7 @@ Le dashboard (sous-domaine `admin.`) est déjà routé ; il sera développé à 
 | `NEXT_PUBLIC_SITE_URL` | `https://njglobaltrade.com` (sans `/` final) | ✅ |
 | `ADMIN_URL` | `https://admin.njglobaltrade.com` | ✅ (le build échoue sans) |
 | `AUTH_SECRET` | généré avec `npx auth secret` (une valeur **différente** du local) | ✅ (dashboard) |
-| `RESEND_API_KEY`, `MAIL_FROM`, `NOTIFY_EMAIL` | voir `.env.example` | ✅ pour les emails (notifications, réponses, mot de passe oublié) |
+| `SMTP_USER`, `SMTP_PASS` (Gmail, sans domaine) **ou** `RESEND_API_KEY`, `MAIL_FROM` (avec domaine) | voir `.env.example` | ✅ pour les emails (notifications, réponses, mot de passe oublié) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | compte Cloudinary gratuit | conseillé (téléverser des images) |
 | `NEXT_PUBLIC_MAP_TILES`, `NEXT_PUBLIC_ROUTING_URL` | facultatif (carte / itinéraire) | ❌ |
 
@@ -107,10 +107,15 @@ Le certificat HTTPS est automatique (quelques minutes à quelques heures selon l
 2. **Mon compte** → changez immédiatement ce mot de passe.
 3. **Paramètres** → vérifiez l'email des notifications, les réseaux sociaux, WeChat.
 4. **Utilisateurs** → invitez l'équipe (chacun reçoit un lien pour choisir son mot de passe).
-5. **Emails** : sur resend.com, ajoutez et vérifiez votre domaine (enregistrements DNS fournis),
-   créez une clé API, puis renseignez `RESEND_API_KEY` et `MAIL_FROM` sur Vercel et redéployez.
-   Testez : une demande de devis depuis le site → email reçu par l'équipe + accusé de réception au client.
-6. **Images** : sur cloudinary.com (gratuit), copiez Cloud name / API key / API secret dans Vercel.
+5. **Emails** — deux possibilités :
+   - **Sans nom de domaine (Gmail)** : activez la validation en 2 étapes sur le compte Gmail, créez un
+     « mot de passe d'application » (myaccount.google.com → Sécurité → Mots de passe des applications),
+     puis renseignez `SMTP_USER` (l'adresse Gmail) et `SMTP_PASS` (les 16 lettres) sur Vercel et redéployez.
+   - **Avec un nom de domaine (Resend)** : ajoutez et vérifiez le domaine sur resend.com, puis renseignez
+     `RESEND_API_KEY` et `MAIL_FROM` (adresse de ce domaine). Une adresse gmail.com ne marche pas avec Resend.
+   Puis **Paramètres → « Tester les emails »** : le dashboard vérifie tout et envoie un email de test.
+6. **Images** : sur cloudinary.com (gratuit), copiez Cloud name / API key / API secret dans Vercel,
+   puis **Paramètres → « Tester Cloudinary »**.
 
 Sécurité intégrée : session de 8 h, compte bloqué 15 min après 5 mots de passe erronés,
 lien de réinitialisation valable 1 h (48 h pour une invitation) et utilisable une seule fois,

@@ -1,39 +1,77 @@
 import "server-only";
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
 type Mail = { to: string | string[]; subject: string; html: string; text: string; replyTo?: string };
 
-const FROM = process.env.MAIL_FROM || "NJ Global Trade <onboarding@resend.dev>";
-
 /**
- * Envoi d'email via Resend.
- * Sans RESEND_API_KEY (développement), le contenu est affiché dans la console au lieu d'être envoyé.
+ * Deux façons d'envoyer, choisies selon les variables présentes :
+ *  1. SMTP (ex. Gmail + mot de passe d'application) : SMTP_USER + SMTP_PASS — aucun domaine nécessaire
+ *  2. Resend : RESEND_API_KEY + MAIL_FROM sur un domaine vérifié chez Resend
+ * Sans rien (développement), le contenu est affiché dans la console.
  * Ne lève jamais d'erreur : un email qui échoue ne doit pas bloquer l'action de l'utilisateur.
  */
+const SENDER_NAME = "NJ Global Trade";
+
+export type MailProvider = "smtp" | "resend" | "none";
+export function mailProvider(): MailProvider {
+  if (process.env.SMTP_USER && process.env.SMTP_PASS) return "smtp";
+  if (process.env.RESEND_API_KEY) return "resend";
+  return "none";
+}
+
+/** Adresse d'expédition réellement utilisée */
+export function mailFrom() {
+  if (mailProvider() === "smtp") {
+    // Gmail réécrit toute autre adresse : on expédie depuis le compte lui-même
+    const user = process.env.SMTP_USER!;
+    const configured = process.env.MAIL_FROM;
+    const addr = configured?.match(/<([^>]+)>/)?.[1] ?? configured;
+    return configured && addr?.toLowerCase() === user.toLowerCase() ? configured : `${SENDER_NAME} <${user}>`;
+  }
+  return process.env.MAIL_FROM || `${SENDER_NAME} <onboarding@resend.dev>`;
+}
+
+let smtp: nodemailer.Transporter | null = null;
+export function smtpTransport() {
+  if (!smtp) {
+    const host = process.env.SMTP_HOST || "smtp.gmail.com";
+    const port = Number(process.env.SMTP_PORT || 465);
+    smtp = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS?.replace(/\s+/g, "") },
+    });
+  }
+  return smtp;
+}
+
 export async function sendEmail(mail: Mail): Promise<boolean> {
   return (await sendEmailDetailed(mail)).ok;
 }
 
 /** Même envoi, avec le motif d'échec (utilisé par le test de la page Paramètres) */
 export async function sendEmailDetailed(mail: Mail): Promise<{ ok: boolean; error?: string; id?: string }> {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.info(`[email] (non envoyé : RESEND_API_KEY absent)\nÀ : ${mail.to}\nObjet : ${mail.subject}\n${mail.text}`);
-    return { ok: false, error: "RESEND_API_KEY absent" };
+  const provider = mailProvider();
+  if (provider === "none") {
+    console.info(`[email] (non envoyé : aucun service d'email configuré)\nÀ : ${mail.to}\nObjet : ${mail.subject}\n${mail.text}`);
+    return { ok: false, error: "Aucun service d'email configuré" };
   }
   try {
-    const { data, error } = await new Resend(key).emails.send({ from: FROM, ...mail });
+    if (provider === "smtp") {
+      const info = await smtpTransport().sendMail({ from: mailFrom(), ...mail });
+      return { ok: true, id: info.messageId };
+    }
+    const { data, error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: mailFrom(), ...mail });
     if (error) throw new Error(`${error.name ?? "erreur"} : ${error.message}`);
     return { ok: true, id: data?.id };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    console.error("[email] échec d'envoi :", msg);
+    console.error(`[email] échec d'envoi (${provider}) :`, msg);
     return { ok: false, error: msg };
   }
 }
-
-/** Adresse d'expédition réellement utilisée */
-export const mailFrom = () => FROM;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

@@ -12,12 +12,12 @@ import { prisma } from "@/lib/prisma";
 export const metadata: Metadata = { title: "Paramètres" };
 
 export default async function Settings() {
-  await requireUser("ADMIN");
+  const user = await requireUser("ADMIN");
   const s = (await prisma.siteSettings.findUnique({ where: { id: "default" } })) ?? (await getSettings());
   return (
     <>
       <PageHeader title="Paramètres" description="Testez les emails et l'envoi d'images, puis réglez les coordonnées, les notifications et les réseaux sociaux." />
-      <Diagnostics />
+      <Diagnostics email={user.email} />
       <ActionForm action={saveSettingsAction}>
         <FormSection title="Coordonnées" description="Affichées dans l'en-tête, le pied de page, la page Contact et les données Google.">
           <TextField name="siteName" label="Nom de l'entreprise" required defaultValue={s.siteName} />
