@@ -3,6 +3,7 @@ import { saveSettingsAction } from "@/actions/admin/content";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { FormSection, TextField } from "@/components/admin/fields";
 import { ImageField } from "@/components/admin/ImageField";
+import { Diagnostics } from "@/components/admin/Diagnostics";
 import { PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/admin/session";
 import { getSettings } from "@/lib/data";
@@ -13,19 +14,10 @@ export const metadata: Metadata = { title: "Paramètres" };
 export default async function Settings() {
   await requireUser("ADMIN");
   const s = (await prisma.siteSettings.findUnique({ where: { id: "default" } })) ?? (await getSettings());
-  const emailOn = Boolean(process.env.RESEND_API_KEY);
-  const uploadOn = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
   return (
     <>
-      <PageHeader title="Paramètres" description="Coordonnées affichées partout sur le site, réseaux sociaux et notifications." />
-      <div className="mb-6 grid gap-3 sm:grid-cols-2">
-        <p className={`rounded-xl px-4 py-3 text-sm font-semibold ${emailOn ? "bg-emerald-50 text-emerald-800" : "bg-brand-100 text-brand-800"}`}>
-          {emailOn ? "✓ Emails actifs (Resend) : notifications et réponses partent réellement." : "⚠ Emails en mode test : ajoutez RESEND_API_KEY et MAIL_FROM sur Vercel pour envoyer réellement."}
-        </p>
-        <p className={`rounded-xl px-4 py-3 text-sm font-semibold ${uploadOn ? "bg-emerald-50 text-emerald-800" : "bg-brand-100 text-brand-800"}`}>
-          {uploadOn ? "✓ Envoi d'images actif (Cloudinary)." : "⚠ Envoi d'images désactivé : ajoutez les clés CLOUDINARY_* sur Vercel (sinon, images par adresse)."}
-        </p>
-      </div>
+      <PageHeader title="Paramètres" description="Testez les emails et l'envoi d'images, puis réglez les coordonnées, les notifications et les réseaux sociaux." />
+      <Diagnostics />
       <ActionForm action={saveSettingsAction}>
         <FormSection title="Coordonnées" description="Affichées dans l'en-tête, le pied de page, la page Contact et les données Google.">
           <TextField name="siteName" label="Nom de l'entreprise" required defaultValue={s.siteName} />

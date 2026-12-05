@@ -11,20 +11,29 @@ const FROM = process.env.MAIL_FROM || "NJ Global Trade <onboarding@resend.dev>";
  * Ne lève jamais d'erreur : un email qui échoue ne doit pas bloquer l'action de l'utilisateur.
  */
 export async function sendEmail(mail: Mail): Promise<boolean> {
+  return (await sendEmailDetailed(mail)).ok;
+}
+
+/** Même envoi, avec le motif d'échec (utilisé par le test de la page Paramètres) */
+export async function sendEmailDetailed(mail: Mail): Promise<{ ok: boolean; error?: string; id?: string }> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.info(`[email] (non envoyé : RESEND_API_KEY absent)\nÀ : ${mail.to}\nObjet : ${mail.subject}\n${mail.text}`);
-    return false;
+    return { ok: false, error: "RESEND_API_KEY absent" };
   }
   try {
-    const { error } = await new Resend(key).emails.send({ from: FROM, ...mail });
-    if (error) throw new Error(error.message);
-    return true;
+    const { data, error } = await new Resend(key).emails.send({ from: FROM, ...mail });
+    if (error) throw new Error(`${error.name ?? "erreur"} : ${error.message}`);
+    return { ok: true, id: data?.id };
   } catch (e) {
-    console.error("[email] échec d'envoi :", e instanceof Error ? e.message : e);
-    return false;
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error("[email] échec d'envoi :", msg);
+    return { ok: false, error: msg };
   }
 }
+
+/** Adresse d'expédition réellement utilisée */
+export const mailFrom = () => FROM;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
