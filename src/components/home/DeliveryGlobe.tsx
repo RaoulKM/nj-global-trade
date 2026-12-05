@@ -48,7 +48,7 @@ function arcPoints(a: V3, b: V3, steps = 72): V3[] {
   const dot = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
   const angle = Math.acos(dot);
   const s = Math.sin(angle) || 1;
-  const lift = 0.06 + 0.22 * (angle / Math.PI);
+  const lift = 0.05 + 0.13 * (angle / Math.PI); // ≤ 0.18 : l'arc le plus long reste dans le cadre
   const pts: V3[] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
@@ -106,8 +106,12 @@ export function DeliveryGlobe({ hub, zones, label, className }: Props) {
 
     const resize = () => {
       // clientWidth : taille réelle sans les transformations CSS (animation d'apparition)
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = canvas.clientWidth;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextW = canvas.clientWidth;
+      // sur mobile, la barre d'adresse qui apparaît/disparaît ne doit pas redessiner le globe
+      if (nextW === w && nextDpr === dpr) return;
+      dpr = nextDpr;
+      w = nextW;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(w * dpr);
     };
@@ -120,7 +124,7 @@ export function DeliveryGlobe({ hub, zones, label, className }: Props) {
         lng += (auto - lng) * (still ? 1 : 0.02 + 0.08 * k);
         lat += (baseLat - lat) * (still ? 1 : 0.03);
       }
-      const R = (w / 2) * 0.86 * dpr;
+      const R = (w / 2) * 0.82 * dpr; // marge pour les arcs (hauteur max 1.18 R)
       const cx = (w / 2) * dpr;
       const cy = (w / 2) * dpr;
       const cl = Math.cos(-lng * DEG), sl = Math.sin(-lng * DEG);
@@ -230,10 +234,12 @@ export function DeliveryGlobe({ hub, zones, label, className }: Props) {
       dest.forEach((d, i) => marker(d.v, RED, d.label, false, i * 0.23));
       marker(hubV, GOLD, hub.label, true, 0);
 
-      if (w >= 300) {
+      const compact = w < 460;
+      if (w >= 240) {
         const lh = 15 * dpr;
         const placed: { x: number; y: number; w: number }[] = [];
         labels
+          .filter((l) => !compact || l.big)
           .sort((a, b) => a.y - b.y)
           .forEach((l) => {
             ctx.font = `${l.big ? 800 : 700} ${(l.big ? 12 : 10.5) * dpr}px ${fontFamily}`;
@@ -287,7 +293,9 @@ export function DeliveryGlobe({ hub, zones, label, className }: Props) {
     io.observe(canvas);
 
     // Glisser pour faire tourner le globe
+    let touch = false;
     const down = (e: PointerEvent) => {
+      touch = e.pointerType !== "mouse";
       drag = { x: e.clientX, y: e.clientY, lng, lat };
       canvas.setPointerCapture(e.pointerId);
     };
@@ -295,7 +303,7 @@ export function DeliveryGlobe({ hub, zones, label, className }: Props) {
       if (!drag) return;
       const k = 180 / Math.max(200, w);
       lng = drag.lng - (e.clientX - drag.x) * k;
-      lat = Math.max(-60, Math.min(60, drag.lat + (e.clientY - drag.y) * k));
+      if (!touch) lat = Math.max(-60, Math.min(60, drag.lat + (e.clientY - drag.y) * k));
       if (still) draw(performance.now());
     };
     const up = () => {
@@ -323,7 +331,7 @@ export function DeliveryGlobe({ hub, zones, label, className }: Props) {
       ref={canvasRef}
       role="img"
       aria-label={label}
-      className={`aspect-square w-full cursor-grab touch-pan-y active:cursor-grabbing ${className ?? ""}`}
+      className={`block aspect-square w-full max-w-full cursor-grab touch-pan-y active:cursor-grabbing ${className ?? ""}`}
     />
   );
 }

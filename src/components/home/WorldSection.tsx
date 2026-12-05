@@ -62,7 +62,7 @@ export async function WorldSection() {
   return (
     <section className="tone-dark grain relative overflow-hidden bg-ink py-24 sm:py-32" aria-labelledby="world-title">
       <div className="container-site relative z-10">
-        <div className="grid items-center gap-14 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-14 lg:grid-cols-2">
           <div>
             <Reveal>
               <p className="eyebrow">{t("eyebrow")}</p>
@@ -90,7 +90,7 @@ export async function WorldSection() {
             </Stagger>
           </div>
 
-          <Reveal scale={0.85} direction="none" className="relative mx-auto w-full max-w-xl">
+          <Reveal scale={0.85} direction="none" className="relative mx-auto w-full min-w-0 max-w-xl">
             {hub && (
               <DeliveryGlobe
                 hub={hub}
