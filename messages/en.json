@@ -12,20 +12,44 @@
     "contact": "Contact",
     "quote": "Request a quote",
     "menu": "Menu",
-    "close": "Close"
+    "close": "Close",
+    "skip": "Skip to content",
+    "langLabel": "Choose language",
+    "quoteShort": "Quote",
+    "legal": "Legal notice",
+    "privacy": "Privacy"
   },
   "Hero": {
-    "title": "Your gateway to China ...",
+    "title": "Your gateway to <m>China</m>",
     "subtitle": "We find your suppliers in China, secure your purchases and organise the shipping of your goods all the way to their destination.",
     "badge": "Strengthen your presence in China",
-    "cta": "Contact us",
+    "cta": "Request a quote",
     "transportTitle": "Reliable and secure transport",
-    "transportText": "Sea, air and land freight"
+    "transportText": "Sea, air and land freight",
+    "whatsapp": "Chat on WhatsApp",
+    "presence": "Offices in {cities}",
+    "eyebrow": "Sourcing · Purchasing · Logistics",
+    "line1": "Your gateway",
+    "line2": "to <m>China</m>",
+    "ticketStatus": "Live tracking",
+    "ticketFrom": "From",
+    "ticketTo": "To",
+    "ticketMode": "Modes",
+    "ticketModes": "Sea · Air · Road",
+    "ticketContainer": "Container",
+    "ticketSteps": "Tracking",
+    "ticketStepsValue": "7 steps",
+    "ticketBL": "Bill of lading",
+    "ticketCaption": "Illustration of your future shipment",
+    "scroll": "Scroll"
   },
   "Pillars": {
     "field": "On-the-ground presence",
     "expertise": "Expertise",
-    "support": "Support"
+    "support": "Support",
+    "fieldText": "Teams in Guangzhou, Zhenjiang and Douala.",
+    "expertiseText": "Sourcing, negotiation and pre-shipment checks.",
+    "supportText": "One contact person, from idea to delivery."
   },
   "About": {
     "title": "Who are we?",
@@ -36,48 +60,101 @@
     "visionLabel": "What we aim for",
     "visionTitle": "Building a lasting bridge between Chinese and African markets.",
     "visionText": "A relationship of trust built on clarity, proximity and follow-up.",
-    "diffTitle": "How do we make the difference?",
+    "diffTitle": "How do we make the <m>difference</m>?",
     "diff1Title": "Real expertise",
     "diff1Text": "First-hand knowledge of the field, on both the supplier and logistics side.",
     "diff2Title": "Close to you",
     "diff2Text": "A contact person who understands your context and your goals.",
     "diff3Title": "Optimised follow-up",
-    "diff3Text": "Clear information at every stage of the operation."
+    "diff3Text": "Clear information at every stage of the operation.",
+    "eyebrow": "Who we are",
+    "diffSubtitle": "Three commitments behind every operation."
   },
   "Services": {
-    "title": "What we take care of",
+    "title": "What we <m>take care of</m>",
     "subtitle": "Five ways to support you, from China to Africa.",
     "badge": "Each pillar serves a specific business need",
     "more": "Learn more",
-    "back": "All services"
+    "back": "All services",
+    "statusActive": "Active",
+    "statusDeveloping": "In development",
+    "statusFuture": "Coming soon",
+    "pageSubtitle": "From sourcing to delivery: end-to-end support from China to Africa and the world.",
+    "ctaTitle": "Got a project in mind?",
+    "ctaText": "Describe your needs and an advisor will reply quickly.",
+    "quote": "Request a quote for this service",
+    "others": "Our <m>other</m> services",
+    "comingSoon": "This division is under development. Tell us what you need: we review every request.",
+    "eyebrow": "Our divisions",
+    "all": "All our services",
+    "featured": "Core division",
+    "customTitle": "A need that doesn't fit any box?",
+    "customText": "Describe it: we review every request.",
+    "customCta": "Tell us about it"
   },
   "Process": {
-    "title": "How we handle your request",
-    "subtitle": "A tailor-made process to fully meet your needs"
+    "title": "How we handle <m>your request</m>",
+    "subtitle": "A tailor-made process to fully meet your needs",
+    "eyebrow": "Our method",
+    "step": "Step"
   },
   "World": {
-    "title": "Connected all over the world",
+    "title": "Connected all over <m>the world</m>",
     "text": "We give you a window onto China for your business",
-    "sub": "Your Chinese products, on their way to Africa"
+    "sub": "Your Chinese products, on their way to Africa",
+    "factOffices": "offices",
+    "factContinents": "continents",
+    "factServices": "business divisions",
+    "factSteps": "tracked steps",
+    "routeTitle": "One team at both ends of the route",
+    "routeText": "Suppliers' side in China, clients' side in Africa: you have a contact person at each end.",
+    "localTime": "Local time",
+    "timeDiff": "{hours} h time difference",
+    "sameTime": "Same time zone",
+    "eyebrow": "Where we are",
+    "factCountries": "countries served",
+    "zonesTitle": "Areas we serve",
+    "globeLabel": "Globe: delivery routes from {hub} to {list}",
+    "globeHint": "Drag to spin the globe"
   },
   "Realisations": {
-    "title": "What have we achieved?",
-    "subtitle": "Many successful projects already delivered",
+    "title": "What have we <m>achieved</m>?",
+    "subtitle": "Real projects, supported from supplier search to delivery",
     "more": "See more",
     "back": "All projects",
-    "empty": "No projects yet."
+    "empty": "No projects yet.",
+    "details": "View project",
+    "pageSubtitle": "Real projects, supported from supplier search all the way to delivery.",
+    "location": "Location",
+    "service": "Service",
+    "gallery": "Gallery",
+    "similar": "A similar project?",
+    "eyebrow": "Proof",
+    "badges": "Project details",
+    "other": "Other projects",
+    "featured": "Featured",
+    "filterLabel": "Filter projects by category",
+    "all": "All",
+    "results": "{count, plural, =0 {No project in this category} one {# project shown} other {# projects shown}}"
   },
   "Cta": {
     "title": "Ready to be our next success story?",
     "text": "Tell us about your project",
-    "button": "Contact us"
+    "button": "Request a quote",
+    "whatsapp": "Or message us on WhatsApp",
+    "eyebrow": "Your project"
   },
   "Faq": {
-    "title": "You may be wondering",
-    "subtitle": "First answers to your questions."
+    "title": "You may be <m>wondering</m>",
+    "subtitle": "First answers to your questions.",
+    "all": "See all questions",
+    "pageSubtitle": "Everything you need to know before starting your project with us.",
+    "stillQuestion": "Can't find your answer?",
+    "askUs": "Ask us your question",
+    "eyebrow": "FAQ"
   },
   "Contact": {
-    "title": "How to reach us",
+    "title": "How to <m>reach us</m>",
     "formTitle": "Leave us a message",
     "address": "Address",
     "phone": "Phone",
@@ -91,7 +168,24 @@
     "send": "Send",
     "sending": "Sending...",
     "success": "Thank you! Your message has been sent. We will get back to you shortly.",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "consent": "By sending this form, you agree that your information will be used to reply to you, in line with our <link>privacy policy</link>.",
+    "errorTitle": "Your message could not be sent.",
+    "errorText": "Nothing is lost: send it directly on WhatsApp or by email.",
+    "errorWhatsapp": "Send on WhatsApp",
+    "errorEmail": "Send by email",
+    "mapOpen": "View on map",
+    "mapTitle": "Our office in {city}",
+    "mapRoute": "Directions from my location",
+    "mapLocating": "Locating…",
+    "mapRouting": "Calculating route…",
+    "mapDistance": "{km} km · about {min} min by car",
+    "mapDenied": "Location unavailable: allow location access in your browser.",
+    "mapRouteError": "Unable to calculate the route right now.",
+    "mapExternal": "Open in a GPS app",
+    "mapClose": "Close map",
+    "mapLoading": "Loading map…",
+    "mapNoCoords": "Precise location coming soon."
   },
   "Devis": {
     "title": "Request a quote",
@@ -104,7 +198,21 @@
     "destination": "Destination city / country",
     "details": "Additional details",
     "send": "Send my request",
-    "success": "Your quote request has been received. An advisor will contact you within 24 to 48 hours."
+    "success": "Your quote request has been received. An advisor will review it and get back to you on WhatsApp or by email.",
+    "reference": "Your reference",
+    "required": "Required fields",
+    "more": "Add more details (optional)",
+    "less": "Hide details",
+    "newRequest": "Make a new request",
+    "whatsapp": "WhatsApp / Phone",
+    "chooseService": "Choose a service",
+    "notSure": "I'm not sure yet",
+    "productPlaceholder": "E.g. chips production line, 2 containers of tiles...",
+    "whyUs": "Why work with us?",
+    "why1": "A team on the ground in China",
+    "why2": "On-site supplier verification",
+    "why3": "Clear follow-up until delivery",
+    "fast": "You can also message us directly on WhatsApp."
   },
   "Footer": {
     "navigation": "Navigation",
@@ -114,11 +222,86 @@
     "newsPlaceholder": "Your email",
     "subscribe": "Subscribe",
     "subscribed": "Thanks, you're subscribed!",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "legal": "Legal notice",
+    "privacy": "Privacy policy",
+    "tagline": "Sourcing, secure purchasing and logistics between China, Africa and the rest of the world.",
+    "cookies": "Cookie policy",
+    "manageCookies": "Manage cookies"
   },
   "Validation": {
     "required": "This field is required",
     "email": "Invalid email address",
-    "min": "Too short"
+    "min": "This field is too short"
+  },
+  "AboutPage": {
+    "subtitle": "A partner on the ground in China and Cameroon, connecting your projects to China's industrial capabilities.",
+    "valuesTitle": "Our <m>values</m>",
+    "v1": "Reliability",
+    "v1Text": "Every commitment made to a client or supplier is kept.",
+    "v2": "Proximity",
+    "v2Text": "A physical presence in China and Cameroon, and a human relationship.",
+    "v3": "Rigour",
+    "v3Text": "Supplier verification and transparency at every step.",
+    "v4": "Step by step",
+    "v4Text": "Building gradually, never promising more than we deliver.",
+    "presenceTitle": "Where we <m>are</m>",
+    "presenceText": "Teams on both sides of the chain: suppliers' side in China, clients' side in Africa."
+  },
+  "ContactPage": {
+    "subtitle": "A question or a project? Write to us or reach us directly on WhatsApp.",
+    "whatsapp": "Chat on WhatsApp"
+  },
+  "NotFound": {
+    "title": "This page took another <m>route</m>",
+    "text": "The page you are looking for doesn't exist or has been moved.",
+    "back": "Back to home"
+  },
+  "Capabilities": {
+    "label": "What we source for you",
+    "items": [
+      "Industrial machinery",
+      "Production lines",
+      "Vehicles & spare parts",
+      "Industrial products",
+      "Consumer goods",
+      "Products under your brand"
+    ]
+  },
+  "Legal": {
+    "legalTitle": "Legal notice",
+    "privacyTitle": "Privacy policy",
+    "updated": "Last updated",
+    "draft": "Document to be validated by NJ Global Trade before going live.",
+    "cookiesTitle": "Cookie policy",
+    "manageCta": "Change my cookie choices"
+  },
+  "Social": {
+    "follow": "Follow us",
+    "wechatOpen": "WeChat — show our ID",
+    "wechatTitle": "Add us on WeChat",
+    "wechatId": "WeChat ID",
+    "wechatHow": "In WeChat: + › Add contacts, then paste the ID.",
+    "wechatScan": "Scan with WeChat",
+    "wechatQrAlt": "NJ Global Trade WeChat QR code",
+    "copy": "Copy ID",
+    "copied": "Copied!",
+    "close": "Close",
+    "wechatHowQr": "In WeChat: + › Add contacts, then paste the ID or scan the QR code."
+  },
+  "Cookies": {
+    "title": "Your privacy",
+    "text": "We use one cookie to remember your choices and, if you agree, anonymous audience statistics. No ads, no tracking. <link>Learn more</link>",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "customize": "Customise",
+    "save": "Save my choices",
+    "close": "Close",
+    "essentialTitle": "Essential",
+    "essentialText": "Needed for the site to work (remembering your cookie choices). Always on.",
+    "alwaysOn": "Always on",
+    "analyticsTitle": "Audience measurement",
+    "analyticsText": "Anonymously counts WhatsApp clicks (page and language only) to improve the site.",
+    "manage": "Manage cookies"
   }
 }

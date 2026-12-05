@@ -132,9 +132,30 @@ model Office {
   address   String  @db.Text
   phone     String?
   whatsapp  String?
+  timezone  String? // fuseau IANA, ex: "Asia/Shanghai" (heure locale affichée sur le site)
+  latitude  Float? // position sur la carte intégrée (modal "Voir sur la carte")
+  longitude Float?
   isMain    Boolean @default(false) // bureau affiché en premier
   order     Int     @default(0)
   published Boolean @default(true)
+}
+
+// Zones de livraison affichées sur le globe 3D (gérées depuis le dashboard).
+// isHub = point de départ des routes (ex: Guangzhou) ; les autres sont des destinations.
+model DeliveryZone {
+  id        String   @id @default(cuid())
+  countryFr String // "Cameroun"
+  countryEn String // "Cameroon"
+  city      String   @default("") // ville de référence (facultatif) : "Douala"
+  latitude  Float
+  longitude Float
+  isHub     Boolean  @default(false)
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, order])
 }
 
 // Paramètres globaux (ligne unique id = "default")
@@ -151,6 +172,8 @@ model SiteSettings {
   linkedin    String?
   tiktok      String?
   youtube     String?
+  wechat      String? // identifiant WeChat (ID ou numéro) affiché dans la fenêtre "WeChat"
+  wechatQr    String? // URL de l'image du QR code WeChat (facultatif)
   // Email qui reçoit les notifications (devis, messages)
   notifyEmail String
   updatedAt   DateTime @updatedAt
@@ -171,7 +194,7 @@ model DevisRequest {
   reference     String      @unique // ex: NJ-2612-0001
   name          String
   company       String?
-  email         String
+  email         String?
   whatsapp      String
   country       String
   product       String // produit(s) recherché(s) / besoin en une phrase
