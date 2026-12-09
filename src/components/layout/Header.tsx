@@ -21,7 +21,10 @@ const NAV = [
   { href: "/contact", key: "contact" },
 ] as const;
 
-const MOBILE_EXTRA = [{ href: "/faq", key: "faq" }] as const;
+const MOBILE_EXTRA = [
+  { href: "/societe-hong-kong", key: "hongKong" },
+  { href: "/faq", key: "faq" },
+] as const;
 
 export function Header({ whatsapp }: { whatsapp: string }) {
   const t = useTranslations("Nav");

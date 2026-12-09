@@ -103,10 +103,16 @@ export function PageHero({
   title,
   subtitle,
   crumbs,
+  eyebrow,
+  children,
 }: {
   title: ReactNode;
   subtitle?: string;
   crumbs?: { label: string; href?: string }[];
+  /** Petit texte au-dessus du titre */
+  eyebrow?: string;
+  /** Boutons / infos sous le sous-titre */
+  children?: ReactNode;
 }) {
   return (
     <section className="tone-dark grain relative overflow-hidden bg-ink pb-16 pt-36 text-white sm:pb-24 sm:pt-44">
@@ -137,6 +143,11 @@ export function PageHero({
             </nav>
           </div>
         )}
+        {eyebrow && (
+          <p className="anim-rise eyebrow mb-6" style={{ ["--delay" as string]: "0.05s" }}>
+            {eyebrow}
+          </p>
+        )}
         {/* Entrée en CSS pur : le titre de page est visible même sans JS */}
         <h1
           className="anim-rise display max-w-5xl text-[2.75rem] leading-[0.95] text-white [overflow-wrap:anywhere] sm:text-7xl lg:text-8xl"
@@ -148,6 +159,11 @@ export function PageHero({
           <p className="anim-rise mt-7 max-w-2xl text-lg text-white/80" style={{ ["--delay" as string]: "0.25s" }}>
             {subtitle}
           </p>
+        )}
+        {children && (
+          <div className="anim-rise mt-10" style={{ ["--delay" as string]: "0.4s" }}>
+            {children}
+          </div>
         )}
       </div>
     </section>

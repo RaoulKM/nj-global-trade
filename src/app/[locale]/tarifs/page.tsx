@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/ui";
 import { mark } from "@/components/motion";
 import { OffersSection } from "@/components/home/OffersSection";
+import { HongKongSpotlight } from "@/components/home/HongKongSpotlight";
 import { FaqSection } from "@/components/home/FaqSection";
 import { CtaSection } from "@/components/home/CtaSection";
 import { getFaqs } from "@/lib/data";
@@ -31,6 +32,7 @@ export default async function PricingPage({ params }: Props) {
         subtitle={t("pageSubtitle")}
         crumbs={[{ label: tn("home"), href: "/" }, { label: tn("pricing") }]}
       />
+      <HongKongSpotlight />
       <OffersSection variant="full" />
       <FaqSection faqs={faqs.slice(0, 4)} />
       <CtaSection />

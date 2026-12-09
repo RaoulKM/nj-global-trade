@@ -9,6 +9,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { activePromo } from "@/lib/promo";
 import { PromoCountdown } from "./PromoCountdown";
 import { OffersCarousel } from "./OffersCarousel";
+import { HK, HK_OFFER_SLUG, HK_PAGE, hk } from "@/content/hong-kong";
 import { groupOffers, homeOffers } from "@/lib/offer-categories";
 
 const isQuote = (o: OfferData) => /devis|quote/i.test(o.priceFr);
@@ -115,6 +116,18 @@ function OfferCard({ o, locale, labels }: { o: OfferData; locale: string; labels
           {isQuote(o) ? labels.ctaQuote : labels.cta}
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
         </Link>
+        {/* Offre avec une page dédiée (fiche détaillée + PDF) */}
+        {o.slug === HK_OFFER_SLUG && (
+          <Link
+            href={HK_PAGE}
+            className={cn(
+              "mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 text-sm font-bold underline underline-offset-4",
+              hot ? "text-brand-400 hover:text-white" : "text-brand-800 hover:text-ink",
+            )}
+          >
+            {hk(HK.detailLink, locale)}
+          </Link>
+        )}
       </div>
     </article>
   );

@@ -27,6 +27,7 @@ export async function Footer() {
     { href: "/a-propos", label: tn("about") },
     { href: "/services", label: tn("services") },
     { href: "/tarifs", label: tn("pricing") },
+    { href: "/societe-hong-kong", label: tn("hongKong") },
     { href: "/realisations", label: tn("realisations") },
     { href: "/faq", label: tn("faq") },
     { href: "/contact", label: tn("contact") },

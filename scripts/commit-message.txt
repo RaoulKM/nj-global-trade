@@ -1,10 +1,15 @@
-Page Tarifs : chaque rubrique s'affiche en carrousel
+Offre Société à Hong Kong : page dédiée, mise en avant et fiche PDF
 
-- Nouveau composant OffersCarousel : glisser au doigt ou à la souris,
-  flèches, points, touches ← → du clavier, fondus sur les bords
-- 3 cartes visibles sur ordinateur, 2 sur tablette, 1 (+ aperçu de la
-  suivante) sur mobile ; rubriques courtes centrées sans commandes
-- L'accueil garde ses 3 cartes fixes
+- Nouvelle page /societe-hong-kong (FR + EN) reprenant la fiche 2027 :
+  ce que vous obtenez, tableau des prix (RMB, €, FCFA), 5 étapes,
+  documents à fournir, comparatif Chine / Hong Kong, bon à savoir
+- Fiche PDF téléchargeable : public/docs/NJ-Global-Trade-Societe-Hong-Kong-2027.pdf
+- Bandeau de mise en avant sur l'accueil (après les tarifs) et en haut
+  de la page Tarifs ; lien « Fiche détaillée et PDF » sur la carte du pack
+- WhatsApp pré-rempli avec « HONG KONG », bouton devis pré-sélectionné
+- Lien dans le pied de page et le menu mobile, page ajoutée au sitemap,
+  données structurées (Service + Offer) pour Google
+- PageHero accepte un sur-titre et des boutons
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_017AwAjxSX1oK58VxDVMC2jx
