@@ -1,15 +1,10 @@
-Grille tarifaire v6 : 3 offres sur l'accueil, page Tarifs par rubrique
+Page Tarifs : chaque rubrique s'affiche en carrousel
 
-- 13 offres de la grille v6 (8 décembre 2026) : prix en FCFA avec
-  équivalents en € et CA$, ce qui est inclus, mentions obligatoires
-- Accueil : 3 offres (Consultation, Pack Premium, Achat clé en main)
-  et bouton « Voir nos 13 offres » vers /tarifs
-- Page Tarifs : offres rangées par rubrique (Conseils, Sourcing,
-  Logistique, S'implanter en Asie, E-commerce) avec raccourcis
-- Dashboard : rubrique et case « Afficher sur l'accueil » (3 maximum)
-- Migration : nouveaux champs + mise à jour des prix en base au
-  déploiement ; anciennes formules masquées, promotions arrêtées
-- Nouvelles icônes (usine, visa, société, Hong Kong, accompagnement, achat)
+- Nouveau composant OffersCarousel : glisser au doigt ou à la souris,
+  flèches, points, touches ← → du clavier, fondus sur les bords
+- 3 cartes visibles sur ordinateur, 2 sur tablette, 1 (+ aperçu de la
+  suivante) sur mobile ; rubriques courtes centrées sans commandes
+- L'accueil garde ses 3 cartes fixes
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_017AwAjxSX1oK58VxDVMC2jx

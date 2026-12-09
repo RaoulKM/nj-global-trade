@@ -322,6 +322,9 @@
     "save": "Vous économisez {amount}",
     "promo": "Promotion",
     "seeAllCount": "Voir nos {count} offres et leurs prix",
-    "jumpTo": "Aller à une rubrique"
+    "jumpTo": "Aller à une rubrique",
+    "carouselLabel": "Offres {name}",
+    "prev": "Offres précédentes",
+    "next": "Offres suivantes"
   }
 }

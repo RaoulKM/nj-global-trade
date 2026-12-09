@@ -8,6 +8,7 @@ import { cn, tr } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 import { activePromo } from "@/lib/promo";
 import { PromoCountdown } from "./PromoCountdown";
+import { OffersCarousel } from "./OffersCarousel";
 import { groupOffers, homeOffers } from "@/lib/offer-categories";
 
 const isQuote = (o: OfferData) => /devis|quote/i.test(o.priceFr);
@@ -136,7 +137,7 @@ function OfferGrid({ offers, locale, labels }: { offers: OfferData[]; locale: st
 /**
  * Formules et tarifs
  * - variant "home" (accueil) : 3 formules (cochées « Afficher sur l'accueil » dans le dashboard) + lien vers /tarifs
- * - variant "full" (page /tarifs) : toutes les formules, rangées par rubrique
+ * - variant "full" (page /tarifs) : toutes les formules, une rubrique = un carrousel
  */
 export async function OffersSection({ variant = "home", id = "tarifs" }: { variant?: Variant; id?: string }) {
   const [t, locale, offers, settings] = await Promise.all([getTranslations("Offers"), getLocale(), getOffers(), getSettings()]);
@@ -188,7 +189,7 @@ export async function OffersSection({ variant = "home", id = "tarifs" }: { varia
                 ))}
               </nav>
             )}
-            <div className="space-y-20">
+            <div className="space-y-16 sm:space-y-20">
               {groups.map((g) => {
                 const intro = en ? g.introEn : g.introFr;
                 return (
@@ -199,7 +200,17 @@ export async function OffersSection({ variant = "home", id = "tarifs" }: { varia
                       </h2>
                       {intro && <p className="mt-4 text-[17px] text-ink-muted">{intro}</p>}
                     </Reveal>
-                    <OfferGrid offers={g.offers} locale={locale} labels={labels} />
+                    <Reveal delay={0.1}>
+                      <OffersCarousel
+                        label={t("carouselLabel", { name: en ? g.titleEn : g.titleFr })}
+                        prevLabel={t("prev")}
+                        nextLabel={t("next")}
+                      >
+                        {g.offers.map((o) => (
+                          <OfferCard key={o.id} o={o} locale={locale} labels={labels} />
+                        ))}
+                      </OffersCarousel>
+                    </Reveal>
                   </section>
                 );
               })}

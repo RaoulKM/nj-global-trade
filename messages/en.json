@@ -322,6 +322,9 @@
     "save": "You save {amount}",
     "promo": "Special offer",
     "seeAllCount": "See all {count} plans and prices",
-    "jumpTo": "Jump to a section"
+    "jumpTo": "Jump to a section",
+    "carouselLabel": "{name} plans",
+    "prev": "Previous plans",
+    "next": "Next plans"
   }
 }
