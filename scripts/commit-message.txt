@@ -1,15 +1,10 @@
-Service « Implantation en Asie » + nouvelle page Hong Kong (maquette B)
+Fiche Hong Kong téléchargeable en français et en anglais
 
-- Nouveau service « Implantation en Asie » (migration + valeurs par défaut),
-  placé après Conseils : carte large dans la grille Services avec deux accès,
-  Société à Hong Kong (dès 923 000 F) et Société en Chine (dès 2 285 000 F)
-- La carte « besoin spécifique » complète automatiquement la dernière ligne
-- Page /societe-hong-kong refaite selon la maquette B « Le dossier » :
-  promesse + certificat tamponné, bande or des 4 chiffres clés, calendrier
-  jour par jour, encadré prix fixe à côté, bloc « Vous voulez vivre en Chine ? »,
-  aperçu et téléchargement de la fiche PDF
-- Liens des services centralisés (src/lib/service-href.ts) : pied de page,
-  pages service et grille pointent Implantation vers /societe-hong-kong
+- Nouvelle fiche anglaise public/docs/NJ-Global-Trade-Hong-Kong-Company-2027.pdf
+  (même contenu et même mise en page que la fiche française, 3 pages A4)
+- Composant HkPdfLinks : un bouton par langue, la langue de la page en premier
+- Boutons FR + EN dans l'en-tête et le bloc PDF de /societe-hong-kong,
+  et dans le bandeau Hong Kong (accueil, page Tarifs)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_017AwAjxSX1oK58VxDVMC2jx

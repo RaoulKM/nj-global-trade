@@ -1,10 +1,11 @@
-import { ArrowRight, Building2, Download, Globe, Languages, Timer, Wallet } from "lucide-react";
+import { ArrowRight, Building2, Globe, Languages, Timer, Wallet } from "lucide-react";
 import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { Reveal, mark } from "@/components/motion";
 import { BrushText } from "@/components/ui/Chinese";
-import { HK, HK_PAGE, HK_PDF, hk } from "@/content/hong-kong";
+import { HK, HK_PAGE, hk } from "@/content/hong-kong";
+import { HkPdfLinks } from "@/components/ui/HkPdfLinks";
 
 /** « Votre société à <m>Hong Kong</m> » → mot surligné comme les autres titres du site */
 export function withMark(text: string): ReactNode {
@@ -71,15 +72,9 @@ export async function HongKongSpotlight() {
                     {hk(HK.ctaDiscover, locale)}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
                   </Link>
-                  <a
-                    href={HK_PDF.href}
-                    download={HK_PDF.fileName}
-                    className="flex items-center justify-center gap-2.5 rounded-xl border-2 border-white/25 px-6 py-3 text-sm font-bold text-white transition hover:border-brand-500 hover:text-brand-400"
-                  >
-                    <Download className="size-4" aria-hidden />
-                    {hk(HK.ctaDownload, locale)}
-                  </a>
-                  <p className="text-center text-xs text-white/55">{locale === "en" ? HK_PDF.sizeEn : HK_PDF.sizeFr}</p>
+                  {/* Fiche PDF : une version par langue */}
+                  <HkPdfLinks locale={locale} tone="dark" className="sm:flex-col [&>a]:w-full" />
+                  <p className="text-center text-xs text-white/55">{hk(HK.pdfBoth, locale)}</p>
                 </div>
               </div>
             </div>

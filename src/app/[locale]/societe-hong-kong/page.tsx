@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ArrowRight, Download, MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { getSettings } from "@/lib/data";
+import { HkPdfLinks } from "@/components/ui/HkPdfLinks";
 import { SITE_URL, alternates, localizedPath } from "@/lib/seo";
 import { whatsappLink } from "@/lib/whatsapp";
 import {
   HK,
   HK_OFFER_SLUG,
   HK_PAGE,
-  HK_PDF,
   HK_VALID_UNTIL,
   hk,
 } from "@/content/hong-kong";
@@ -160,14 +160,8 @@ export default async function HongKongPage({ params }: Props) {
                   aria-hidden
                 />
               </Link>
-              <a
-                href={HK_PDF.href}
-                download={HK_PDF.fileName}
-                className="inline-flex items-center justify-center gap-2.5 rounded-xl border-2 border-white/30 px-6 py-3.5 text-sm font-extrabold text-white transition hover:border-brand-500 hover:text-brand-400"
-              >
-                <Download className="size-4" aria-hidden />
-                {t(HK.ctaDownload)}
-              </a>
+              {/* Fiche PDF : une version par langue */}
+              <HkPdfLinks locale={locale} tone="dark" className="contents" />
             </div>
             <p
               className="anim-rise text-sm text-white/60"
@@ -384,14 +378,7 @@ export default async function HongKongPage({ params }: Props) {
               {t(HK.pdfTitle3)}
             </h2>
             <p className="text-[17px] text-ink-muted">{t(HK.pdfText3)}</p>
-            <a
-              href={HK_PDF.href}
-              download={HK_PDF.fileName}
-              className="inline-flex items-center justify-center gap-2.5 self-start rounded-xl bg-ink px-6 py-4 text-sm font-extrabold text-white transition hover:bg-ink-700"
-            >
-              <Download className="size-4 text-brand-500" aria-hidden />
-              {t(HK.pdfButton)}
-            </a>
+            <HkPdfLinks locale={locale} tone="light" variant="large" />
           </Reveal>
         </div>
       </section>

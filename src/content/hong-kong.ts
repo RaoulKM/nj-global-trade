@@ -1,17 +1,34 @@
 /**
  * Offre « Société à Hong Kong » — contenu de la fiche « NJ Global Trade - Société à Hong Kong 2027 » (PDF).
  * Page : /societe-hong-kong · Fiche PDF téléchargeable : public/docs/
- * Si la fiche change : remplacer le PDF (même nom, ou mettre à jour HK_PDF) et ajuster les textes ci-dessous.
+ * Si la fiche change : remplacer les PDF FR et EN (mêmes noms, ou mettre à jour HK_PDFS) et ajuster les textes ci-dessous.
  */
 
 export const HK_PAGE = "/societe-hong-kong";
 export const HK_OFFER_SLUG = "pack-societe-hong-kong";
-export const HK_PDF = {
-  href: "/docs/NJ-Global-Trade-Societe-Hong-Kong-2027.pdf",
-  fileName: "NJ-Global-Trade-Societe-Hong-Kong-2027.pdf",
-  sizeFr: "PDF · 3 pages · 116 Ko",
-  sizeEn: "PDF · 3 pages · 116 KB · in French",
-};
+/** Fiche PDF en deux langues (même contenu, même mise en page) */
+export const HK_PDFS = [
+  {
+    lang: "fr",
+    label: "Français",
+    href: "/docs/NJ-Global-Trade-Societe-Hong-Kong-2027.pdf",
+    fileName: "NJ-Global-Trade-Societe-Hong-Kong-2027.pdf",
+    sizeFr: "116 Ko",
+    sizeEn: "116 KB",
+  },
+  {
+    lang: "en",
+    label: "English",
+    href: "/docs/NJ-Global-Trade-Hong-Kong-Company-2027.pdf",
+    fileName: "NJ-Global-Trade-Hong-Kong-Company-2027.pdf",
+    sizeFr: "96 Ko",
+    sizeEn: "96 KB",
+  },
+] as const;
+
+/** Les deux fiches, celle de la langue de la page en premier */
+export const hkPdfs = (locale: string) => (locale === "en" ? [HK_PDFS[1], HK_PDFS[0]] : [HK_PDFS[0], HK_PDFS[1]]);
+
 /** Fin de validité des tarifs (affichée sur la page) */
 export const HK_VALID_UNTIL = "2027-03-31";
 
@@ -197,10 +214,12 @@ export const HK = {
 
   pdfTitle3: l("Toute l'offre en 3 pages", "The whole offer in 3 pages"),
   pdfText3: l(
-    "Tarifs, étapes, documents à fournir, comparatif Chine / Hong Kong et modes de paiement. À garder ou à partager avec votre associé.",
-    "Prices, steps, documents to provide, China / Hong Kong comparison and payment methods. To keep or share with your partner.",
+    "Tarifs, étapes, documents à fournir, comparatif Chine / Hong Kong et modes de paiement. En français et en anglais, à garder ou à partager avec votre associé.",
+    "Prices, steps, documents to provide, China / Hong Kong comparison and payment methods. In English and French, to keep or share with your partner.",
   ),
-  pdfButton: l("Télécharger la fiche PDF · 116 Ko", "Download the PDF sheet · 116 KB (in French)"),
+  pdfButton: l("Télécharger", "Download"),
+  pdfShort: l("Fiche PDF", "PDF sheet"),
+  pdfBoth: l("PDF · 3 pages · en français et en anglais", "PDF · 3 pages · in English and French"),
 } as const;
 
 /** Texte d'un champ bilingue selon la langue */
