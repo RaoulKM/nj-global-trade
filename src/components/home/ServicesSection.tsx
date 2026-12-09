@@ -7,10 +7,13 @@ import { StatusBadge } from "@/components/ui";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { getServices, type ServiceData } from "@/lib/data";
 import { cn, tr } from "@/lib/utils";
+import { serviceHref } from "@/lib/service-href";
+import { BrushText } from "@/components/ui/Chinese";
+import { HK, HK_PAGE, hk } from "@/content/hong-kong";
 
 type Labels = { more: string; featured: string; status: Record<string, string> };
 
-const hrefOf = (s: ServiceData) => (s.hasPage ? `/services/${s.slug}` : `/devis?service=${s.slug}`);
+const hrefOf = (s: ServiceData) => serviceHref(s);
 
 /** Les points de la page détail ("- ...") servent d'arguments sur la carte mise en avant */
 function bulletsOf(content: string, max = 4) {
@@ -105,6 +108,56 @@ export function ServiceCard({ s, locale, labels, index }: { s: ServiceData; loca
   );
 }
 
+/* ---------- Carte « Implantation en Asie » (2 colonnes : Hong Kong + Chine) ---------- */
+const IMPLANTATION = "implantation";
+
+function ImplantationCard({ s, locale, labels, index }: { s: ServiceData; locale: string; labels: Labels; index: number }) {
+  const t = (v: { fr: string; en: string }) => hk(v, locale);
+  return (
+    <div className="relative grid h-full gap-6 overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-ink-700 to-ink p-7 shadow-[inset_0_0_0_2px_var(--color-brand-500),0_30px_80px_-30px_rgb(247_202_15/0.45)] sm:p-8 md:grid-cols-2">
+      {/* 香港 = Hong Kong */}
+      <BrushText text="香港" className="pointer-events-none absolute -bottom-6 right-4 h-36 text-brand-500/[0.08]" />
+      <div className="relative flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          <span className="rounded-full bg-cinnabar-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">{t(HK.cardNew)}</span>
+          <span className="stencil text-2xl text-white/15">NJ-0{index + 2}</span>
+        </div>
+        <h3 className="display mt-auto text-4xl text-brand-500 sm:text-[2.75rem]">{tr(s, "title", locale)}</h3>
+        <p className="text-white/80">{tr(s, "short", locale)}</p>
+      </div>
+      <div className="relative flex flex-col justify-center gap-3">
+        <Link
+          href={HK_PAGE}
+          className="group flex items-center justify-between gap-3 rounded-2xl bg-brand-500 px-5 py-4 text-ink transition hover:-translate-y-0.5 hover:shadow-brand"
+        >
+          <span className="flex flex-col">
+            <strong className="font-extrabold">{t(HK.cardHk.title)}</strong>
+            <span className="text-[13px]">{t(HK.cardHk.meta)}</span>
+          </span>
+          <span className="shrink-0 text-right text-[13px] font-bold">
+            {t(HK.cardFrom)}
+            <strong className="block text-[17px] font-extrabold">{t(HK.cardHk.price)}</strong>
+          </span>
+        </Link>
+        <Link
+          href="/devis?formule=pack-installation-chine"
+          className="group flex items-center justify-between gap-3 rounded-2xl bg-white/[0.07] px-5 py-4 text-white ring-1 ring-white/15 transition hover:-translate-y-0.5 hover:ring-brand-500"
+        >
+          <span className="flex flex-col">
+            <strong className="font-extrabold">{t(HK.cardCn.title)}</strong>
+            <span className="text-[13px] text-white/70">{t(HK.cardCn.meta)}</span>
+          </span>
+          <span className="shrink-0 text-right text-[13px] font-bold text-white/70">
+            {t(HK.cardFrom)}
+            <strong className="block text-[17px] font-extrabold text-white">{t(HK.cardCn.price)}</strong>
+          </span>
+        </Link>
+        <span className="sr-only">{labels.more}</span>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- Grille complète (accueil + page Services) ---------- */
 export async function ServicesGrid() {
   const [t, locale, services] = await Promise.all([getTranslations("Services"), getLocale(), getServices()]);
@@ -115,7 +168,16 @@ export async function ServicesGrid() {
   };
   // Le pôle mis en avant = le premier pôle actif (Sourcing)
   const featured = services.find((s) => s.status === "ACTIVE") ?? services[0];
-  const rest = services.filter((s) => s.id !== featured?.id);
+  const others = services.filter((s) => s.id !== featured?.id);
+  // La carte large « Implantation » ne peut pas aller dans la colonne de droite (2 premières places)
+  const wide = others.findIndex((s) => s.slug === IMPLANTATION);
+  const rest = wide > -1 && wide < 2 && others.length > 2 ? [...others.filter((_, i) => i !== wide).slice(0, 2), others[wide], ...others.filter((_, i) => i !== wide).slice(2)] : others;
+
+  // Sur 3 colonnes : la carte mise en avant prend 2×2, les 2 premières cartes remplissent sa droite,
+  // puis les lignes suivantes ; la carte « besoin spécifique » prend la place restante de la dernière ligne
+  const cells = rest.slice(2).reduce((n, s) => n + (s.slug === IMPLANTATION ? 2 : 1), 0);
+  const left = 3 - (cells % 3);
+  const customSpan = left === 2 ? "lg:col-span-2" : left === 3 && cells > 0 ? "lg:col-span-3" : undefined;
 
   return (
     <div className="grid gap-5 lg:auto-rows-fr lg:grid-cols-3">
@@ -124,13 +186,19 @@ export async function ServicesGrid() {
           <FeaturedCard s={featured} locale={locale} labels={labels} />
         </Reveal>
       )}
-      {rest.map((s, i) => (
-        <Reveal key={s.id} delay={0.06 * i}>
-          <ServiceCard s={s} locale={locale} labels={labels} index={i} />
-        </Reveal>
-      ))}
-      {/* Carte "besoin spécifique" : complète la grille et ouvre la porte à tout projet */}
-      <Reveal delay={0.06 * rest.length}>
+      {rest.map((s, i) =>
+        s.slug === IMPLANTATION ? (
+          <Reveal key={s.id} delay={0.06 * i} className="lg:col-span-2">
+            <ImplantationCard s={s} locale={locale} labels={labels} index={i} />
+          </Reveal>
+        ) : (
+          <Reveal key={s.id} delay={0.06 * i}>
+            <ServiceCard s={s} locale={locale} labels={labels} index={i} />
+          </Reveal>
+        ),
+      )}
+      {/* Carte "besoin spécifique" : complète la dernière ligne de la grille */}
+      <Reveal delay={0.06 * rest.length} className={customSpan}>
         <Link
           href="/devis"
           className="btn-gold group flex h-full flex-col justify-between rounded-[1.75rem] p-7 transition duration-500 hover:-translate-y-1"

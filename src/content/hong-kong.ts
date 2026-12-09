@@ -137,6 +137,70 @@ export const HK = {
   spotPrice: l("923 000 FCFA", "923,000 FCFA"),
   spotPriceNote: l("≈ 1 405 € · 2 050 CA$, honoraires compris", "≈ €1,405 · CA$2,050, fees included"),
   detailLink: l("Fiche détaillée et PDF", "Full details and PDF"),
+
+  // Carte « Implantation en Asie » de la grille Services
+  cardNew: l("Nouveau", "New"),
+  cardHk: { title: l("Société à Hong Kong", "Company in Hong Kong"), meta: l("À distance · 3 à 5 jours ouvrés", "Remote · 3 to 5 working days"), price: l("923 000 F", "923,000 F") },
+  cardCn: { title: l("Société en Chine", "Company in China"), meta: l("Avec permis · 20 à 40 jours ouvrés", "With permits · 20 to 40 working days"), price: l("2 285 000 F", "2,285,000 F") },
+  cardFrom: l("dès", "from"),
+  // ---------- Page « Le dossier » (maquette B validée le 9 décembre 2026) ----------
+  crumbImplantation: l("Implantation en Asie", "Set up in Asia"),
+  crumbHk: l("Hong Kong", "Hong Kong"),
+  heroTitle: l("Votre société à <m>Hong Kong</m> en 5 jours, sans bouger de chez vous", "Your <m>Hong Kong</m> company in 5 days, without leaving home"),
+  heroText: l(
+    "Achetez en Chine, facturez partout dans le monde. Nous créons la société, ouvrons votre compte multidevises et vous suivons en français.",
+    "Buy in China, invoice anywhere in the world. We set up the company, open your multi-currency account and support you in French.",
+  ),
+  heroPrice: l("dès <b>923 000 FCFA</b> · ≈ 1 405 € · 2 050 CA$, honoraires compris", "from <b>923,000 FCFA</b> · ≈ €1,405 · CA$2,050, fees included"),
+  certRegistry: l("Hong Kong · Companies Registry", "Hong Kong · Companies Registry"),
+  certName: l("VOTRE SOCIÉTÉ LIMITED", "YOUR COMPANY LIMITED"),
+
+  band: [
+    { value: l("3 à 5 jours", "3 to 5 days"), label: l("pour créer la société", "to set up the company") },
+    { value: l("100 % à distance", "100% remote"), label: l("aucun voyage", "no travel") },
+    { value: l("Multidevises", "Multi-currency"), label: l("Airwallex, XTransfer ou banque", "Airwallex, XTransfer or bank") },
+    { value: l("En français", "In French"), label: l("un seul interlocuteur", "one single contact") },
+  ],
+
+  calEyebrow: l("Votre calendrier", "Your timeline"),
+  calTitle: l("Jour après jour", "Day by day"),
+  cal: [
+    { time: l("Sous 48 h", "Within 48 h"), title: l("Consultation de 45 min", "45-min consultation"), text: l("En visio ou sur WhatsApp. 35 000 F / 95 €, déduits si vous signez.", "By video or WhatsApp. 35,000 F / €95, deducted if you sign.") },
+    { time: l("1 à 2 jours", "1 to 2 days"), title: l("Devis et signature", "Quote and signature"), text: l("Devis écrit. Vous réglez 50 % de nos honoraires.", "Written quote. You pay 50% of our fees.") },
+    { time: l("À votre rythme", "At your pace"), title: l("Vous envoyez vos documents", "You send your documents"), text: l("Passeport, justificatif de domicile, 2 ou 3 noms de société, activité et répartition des parts.", "Passport, proof of address, 2 or 3 company names, business activity and share split.") },
+    { time: l("3 à 5 jours ouvrés", "3 to 5 working days"), title: l("Votre société existe", "Your company exists"), text: l("Certificat de constitution, statuts et cachets. Solde de nos honoraires à la remise du certificat.", "Certificate of incorporation, articles and chops. Balance of our fees when you receive the certificate."), key: true },
+    { time: l("Selon l'établissement", "Depends on the institution"), title: l("Compte professionnel ouvert", "Business account opened"), text: l("Nous montons et déposons le dossier d'ouverture du compte multidevises.", "We prepare and file the multi-currency account application.") },
+  ],
+
+  asideSub: l("10 550 RMB · ≈ 1 405 € · tout compris la 1re année", "10,550 RMB · ≈ €1,405 · all included for year 1"),
+  aside: [
+    { label: l("Création + frais de l'État", "Set-up + government fees"), value: l("586 000 F", "586,000 F") },
+    { label: l("Secrétariat + adresse", "Secretary + address"), value: l("Inclus", "Included"), gold: true },
+    { label: l("Compte multidevises", "Multi-currency account"), value: l("140 000 F", "140,000 F") },
+    { label: l("Accompagnement NJ", "NJ support"), value: l("197 000 F", "197,000 F") },
+  ],
+  asideYearly: l("Dès la 2e année : maintenance dès 568 000 F (865 €) / an.", "From year 2: maintenance from 568,000 F (€865) / year."),
+  asideFine: l(
+    "Jusqu'à 2 dirigeants ou actionnaires inclus. Prix en RMB facturés à leur contre-valeur. Nos coordonnées de paiement vous sont envoyées sur WhatsApp, jamais par un autre canal. Tarifs valables jusqu'au 31 mars 2027.",
+    "Up to 2 directors or shareholders included. Prices are invoiced in RMB at their equivalent value. Our payment details are sent to you on WhatsApp, never through any other channel. Prices valid until 31 March 2027.",
+  ),
+  whatsappShort: l("Écrire « HONG KONG » sur WhatsApp", "Send “HONG KONG” on WhatsApp"),
+
+  chinaTitle: l("Vous voulez vivre en Chine ?", "Want to live in China?"),
+  chinaText: l(
+    "Une société à Hong Kong ne donne ni visa ni permis de séjour. Pour travailler sur place, il vous faut une société en Chine et des permis.",
+    "A Hong Kong company does not give you a visa or a residence permit. To work there, you need a company in China and permits.",
+  ),
+  chinaLink: l("Voir le Pack Installation Chine", "See the China Settlement Pack"),
+  miniHk: { title: l("Hong Kong", "Hong Kong"), text: l("À distance · 3 à 5 jours · ≈ 1 405 € · pas de permis", "Remote · 3 to 5 days · ≈ €1,405 · no permits") },
+  miniCn: { title: l("Chine", "China"), text: l("Sur place · 20 à 40 jours · ≈ 3 480 € · permis de travail et de résidence", "On site · 20 to 40 days · ≈ €3,480 · work and residence permits") },
+
+  pdfTitle3: l("Toute l'offre en 3 pages", "The whole offer in 3 pages"),
+  pdfText3: l(
+    "Tarifs, étapes, documents à fournir, comparatif Chine / Hong Kong et modes de paiement. À garder ou à partager avec votre associé.",
+    "Prices, steps, documents to provide, China / Hong Kong comparison and payment methods. To keep or share with your partner.",
+  ),
+  pdfButton: l("Télécharger la fiche PDF · 116 Ko", "Download the PDF sheet · 116 KB (in French)"),
 } as const;
 
 /** Texte d'un champ bilingue selon la langue */

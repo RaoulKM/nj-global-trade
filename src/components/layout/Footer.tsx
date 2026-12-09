@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { Reveal } from "@/components/motion";
 import { BrushText } from "@/components/ui/Chinese";
 import { getOffices, getServices, getSettings } from "@/lib/data";
+import { serviceHref } from "@/lib/service-href";
 import { telLink } from "@/lib/whatsapp";
 import { tr } from "@/lib/utils";
 import { NewsletterForm } from "./NewsletterForm";
@@ -88,7 +89,7 @@ export async function Footer() {
           <ul className="mt-4">
             {services.map((s) => (
               <li key={s.id}>
-                <Link href={s.hasPage ? `/services/${s.slug}` : `/devis?service=${s.slug}`} className={linkCls}>
+                <Link href={serviceHref(s)} className={linkCls}>
                   {tr(s, "title", locale)}
                 </Link>
               </li>

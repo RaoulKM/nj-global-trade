@@ -10,6 +10,7 @@ import { ButtonLink, PageHero, SimpleMarkdown, StatusBadge } from "@/components/
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { Reveal, Stagger, StaggerItem, mark } from "@/components/motion";
 import { getServiceBySlug, getServices, getSettings } from "@/lib/data";
+import { serviceHref } from "@/lib/service-href";
 import { whatsappLink } from "@/lib/whatsapp";
 import { tr } from "@/lib/utils";
 
@@ -120,7 +121,7 @@ export default async function ServicePage({ params }: Props) {
             {others.map((s) => (
               <StaggerItem key={s.id}>
                 <Link
-                  href={s.hasPage ? `/services/${s.slug}` : `/devis?service=${s.slug}`}
+                  href={serviceHref(s)}
                   className="group flex h-full flex-col rounded-2xl bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1"
                 >
                   <span className="flex size-12 rotate-45 items-center justify-center rounded-xl bg-brand-500">

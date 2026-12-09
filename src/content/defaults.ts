@@ -211,6 +211,21 @@ Once your purchases are secured, they still need to travel. We coordinate shippi
     order: 3,
   },
   {
+    // Carte spéciale dans la grille (2 colonnes, Hong Kong + Chine) ; lien vers /societe-hong-kong
+    slug: "implantation",
+    icon: "building",
+    status: "ACTIVE",
+    hasPage: false,
+    titleFr: "Implantation en Asie",
+    titleEn: "Set up in Asia",
+    shortFr: "Votre société à Hong Kong ou en Chine, montée pour vous et suivie en français.",
+    shortEn: "Your company in Hong Kong or China, set up for you and handled in French.",
+    image: null,
+    contentFr: "",
+    contentEn: "",
+    order: 4,
+  },
+  {
     slug: "e-commerce",
     icon: "shopping-bag",
     status: "FUTURE",
@@ -222,7 +237,7 @@ Once your purchases are secured, they still need to travel. We coordinate shippi
     image: null,
     contentFr: "",
     contentEn: "",
-    order: 4,
+    order: 5,
   },
   {
     slug: "solutions",
@@ -236,7 +251,7 @@ Once your purchases are secured, they still need to travel. We coordinate shippi
     image: null,
     contentFr: "",
     contentEn: "",
-    order: 5,
+    order: 6,
   },
 ];
 

@@ -1,421 +1,397 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import {
-  ArrowRight,
-  Building2,
-  Check,
-  Download,
-  FileText,
-  Info,
-  Languages,
-  MapPin,
-  MessageCircle,
-  TriangleAlert,
-  Wallet,
-  X,
-} from "lucide-react";
+import { ArrowRight, Download, MessageCircle } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { PageHero } from "@/components/ui";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
-import { withMark } from "@/components/home/HongKongSpotlight";
 import { getSettings } from "@/lib/data";
 import { SITE_URL, alternates, localizedPath } from "@/lib/seo";
 import { whatsappLink } from "@/lib/whatsapp";
-import { HK, HK_OFFER_SLUG, HK_PAGE, HK_PDF, HK_VALID_UNTIL, hk } from "@/content/hong-kong";
+import {
+  HK,
+  HK_OFFER_SLUG,
+  HK_PAGE,
+  HK_PDF,
+  HK_VALID_UNTIL,
+  hk,
+} from "@/content/hong-kong";
+
+/**
+ * Page « Société à Hong Kong » — service Implantation en Asie
+ * Maquette B « Le dossier » validée le 9 décembre 2026.
+ * Textes et prix : src/content/hong-kong.ts · Fiche PDF : public/docs/
+ */
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const title = hk(HK.title, locale).replace(/<\/?m>/g, "");
+  const title = hk(HK.heroTitle, locale).replace(/<\/?m>/g, "");
+  const description = hk(HK.heroText, locale);
   return {
     alternates: alternates(locale, HK_PAGE),
     title,
-    description: hk(HK.subtitle, locale),
-    openGraph: { title, description: hk(HK.subtitle, locale) },
+    description,
+    openGraph: { title, description },
   };
 }
 
 export const revalidate = 60;
 
-const GET_ICONS = { building: Building2, "map-pin": MapPin, wallet: Wallet, languages: Languages } as const;
-
-/** Titre de section, même style que le reste du site */
-function SectionTitle({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
-  return (
-    <Reveal className={className}>
-      <h2 id={id} className="display text-[2.2rem] leading-none text-ink sm:text-5xl">
-        {children}
-      </h2>
-    </Reveal>
-  );
+/** « <m>mot</m> » → mot en or ; « <b>…</b> » → gras blanc */
+function rich(text: string): ReactNode {
+  return text.split(/(<m>.*?<\/m>|<b>.*?<\/b>)/).map((part, i) => {
+    if (part.startsWith("<m>"))
+      return (
+        <span key={i} className="text-brand-500">
+          {part.slice(3, -4)}
+        </span>
+      );
+    if (part.startsWith("<b>"))
+      return (
+        <strong key={i} className="text-white">
+          {part.slice(3, -4)}
+        </strong>
+      );
+    return part;
+  });
 }
+
+const H2 = "display text-[2.5rem] leading-[0.92] text-ink sm:text-[3.5rem]";
+const EYEBROW =
+  "text-[13px] font-extrabold uppercase tracking-[0.22em] text-brand-700";
 
 export default async function HongKongPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [tn, settings] = await Promise.all([getTranslations("Nav"), getSettings()]);
+  const [tn, settings] = await Promise.all([
+    getTranslations("Nav"),
+    getSettings(),
+  ]);
   const t = (v: { fr: string; en: string }) => hk(v, locale);
-  const en = locale === "en";
 
   const devisHref = `/devis?formule=${HK_OFFER_SLUG}`;
   const waHref = whatsappLink(settings.whatsapp, t(HK.whatsappMessage));
-  const pdfSize = en ? HK_PDF.sizeEn : HK_PDF.sizeFr;
+  const url = `${SITE_URL}${localizedPath(locale, HK_PAGE)}`;
 
-  // Données structurées : un service avec son prix (aide Google à comprendre l'offre)
+  // Données structurées : le service et son prix
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
     name: t(HK.priceTotal.label),
-    serviceType: en ? "Hong Kong company formation" : "Création de société à Hong Kong",
-    description: t(HK.subtitle),
-    url: `${SITE_URL}${localizedPath(locale, HK_PAGE)}`,
-    provider: { "@type": "Organization", name: "NJ Global Trade Co., Ltd", url: SITE_URL },
+    serviceType:
+      locale === "en"
+        ? "Hong Kong company formation"
+        : "Création de société à Hong Kong",
+    description: t(HK.heroText),
+    url,
+    provider: {
+      "@type": "Organization",
+      name: "NJ Global Trade Co., Ltd",
+      url: SITE_URL,
+    },
     areaServed: ["Africa", "Europe", "Canada"],
     offers: {
       "@type": "Offer",
       price: "1405",
       priceCurrency: "EUR",
       priceValidUntil: HK_VALID_UNTIL,
-      url: `${SITE_URL}${localizedPath(locale, HK_PAGE)}`,
+      url,
     },
   };
 
-  // Lignes du tableau des prix (format des nombres selon la langue)
-  const num = (x: string | { fr: string; en: string }) => (typeof x === "string" ? (en ? x.replace(/ /g, ",") : x) : t(x));
-  const priceList = [
-    ...HK.priceRows.map((r) => ({ key: r.label.fr, label: t(r.label), rmb: num(r.rmb), eur: num(r.eur), fcfa: num(r.fcfa), total: false })),
-    { key: "total", label: t(HK.priceTotal.label), rmb: num(HK.priceTotal.rmb), eur: num(HK.priceTotal.eur), fcfa: num(HK.priceTotal.fcfa), total: true },
-    { key: "yearly", label: t(HK.priceYearly.label), rmb: num(HK.priceYearly.rmb), eur: num(HK.priceYearly.eur), fcfa: num(HK.priceYearly.fcfa), total: false },
-  ];
-
-  const btnGold = "btn-gold group inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-3.5 text-sm font-extrabold";
-  const btnLine =
-    "inline-flex items-center justify-center gap-2.5 rounded-xl border-2 px-6 py-3 text-sm font-bold transition";
-
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
 
-      <PageHero
-        eyebrow={t(HK.eyebrow)}
-        title={withMark(t(HK.title))}
-        subtitle={t(HK.subtitle)}
-        crumbs={[{ label: tn("home"), href: "/" }, { label: tn("pricing"), href: "/tarifs" }, { label: en ? "Hong Kong company" : "Société à Hong Kong" }]}
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Link href={devisHref} className={btnGold}>
-            {t(HK.ctaChoose)}
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-          </Link>
-          <a href={HK_PDF.href} download={HK_PDF.fileName} className={`${btnLine} border-white/25 text-white hover:border-brand-500 hover:text-brand-400`}>
-            <Download className="size-4" aria-hidden />
-            {t(HK.ctaDownload)}
-          </a>
-          <a href={waHref} target="_blank" rel="noopener noreferrer" className={`${btnLine} border-transparent text-white/85 hover:text-brand-400`}>
-            <MessageCircle className="size-4" aria-hidden />
-            {t(HK.ctaWhatsapp)}
-          </a>
-        </div>
-        <p className="mt-4 text-xs text-white/55">{pdfSize}</p>
-      </PageHero>
-
-      {/* Chiffres clés */}
-      <section className="relative z-10 -mt-10 sm:-mt-12" aria-label={t(HK.tagline)}>
-        <div className="container-site">
-          <Stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {HK.facts.map((f) => (
-              <StaggerItem key={f.label.fr}>
-                <div className="h-full rounded-2xl bg-white p-5 shadow-card ring-1 ring-ink/5 sm:p-6">
-                  <p className="display whitespace-nowrap text-[1.7rem] leading-none text-ink sm:text-4xl">{t(f.value)}</p>
-                  <p className="mt-2 text-sm text-ink-muted">{t(f.label)}</p>
-                </div>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* Avertissement visa */}
-      <section className="pt-12 sm:pt-16">
-        <div className="container-site">
-          <Reveal>
-            <div className="flex gap-4 rounded-2xl bg-cinnabar-500/10 p-5 ring-1 ring-cinnabar-500/25 sm:items-center sm:p-6">
-              <TriangleAlert className="mt-0.5 size-6 shrink-0 text-cinnabar-700 sm:mt-0" aria-hidden />
-              <p className="text-[15px] font-medium text-ink">
-                {t(HK.warning)}{" "}
-                <Link href="/tarifs#offres-asie" className="font-bold text-cinnabar-700 underline underline-offset-2 hover:text-ink">
-                  {t(HK.compareLink)}
-                </Link>
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Ce que vous obtenez */}
-      <section className="py-16 sm:py-24" aria-labelledby="hk-get">
-        <div className="container-site">
-          <SectionTitle id="hk-get" className="text-center">{t(HK.getTitle)}</SectionTitle>
-          <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {HK.get.map((g) => {
-              const Icon = GET_ICONS[g.icon];
-              return (
-                <StaggerItem key={g.icon}>
-                  <article className="h-full rounded-[1.5rem] bg-white p-7 ring-1 ring-ink/10">
-                    <span className="flex size-12 items-center justify-center rounded-xl bg-brand-100 text-brand-800">
-                      <Icon className="size-6" aria-hidden />
-                    </span>
-                    <h3 className="mt-5 text-lg font-extrabold text-ink">{t(g.title)}</h3>
-                    <p className="mt-2 text-[15px] text-ink-muted">{t(g.text)}</p>
-                  </article>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* Prix */}
-      <section className="tone-dark bg-ink py-16 text-white sm:py-24" aria-labelledby="hk-price">
-        <div className="container-site">
-          <Reveal>
-            <h2 id="hk-price" className="display text-center text-[2.2rem] leading-none text-white sm:text-5xl">
-              {t(HK.priceTitle)}
-            </h2>
-            <p className="mt-4 text-center text-sm text-white/60">{t(HK.validUntil)}</p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            {/* Mobile : une ligne par service, les 3 montants en dessous */}
-            <dl className="mx-auto mt-10 divide-y divide-white/10 overflow-hidden rounded-[1.5rem] ring-1 ring-white/10 sm:hidden">
-              {priceList.map((r) => (
-                <div key={r.key} className={r.total ? "bg-brand-500 px-5 py-4 text-ink" : "px-5 py-4"}>
-                  <dt className={r.total ? "font-extrabold" : "font-medium text-white/85"}>{r.label}</dt>
-                  <dd className="mt-2 grid grid-cols-3 gap-2 text-sm tabular-nums">
-                    {[
-                      [t(HK.priceCols.fcfa), r.fcfa],
-                      [t(HK.priceCols.eur), r.eur],
-                      [t(HK.priceCols.rmb), r.rmb],
-                    ].map(([k, val]) => (
-                      <span key={k} className="flex flex-col">
-                        <span className={r.total ? "text-[11px] font-bold uppercase text-ink/60" : "text-[11px] font-bold uppercase text-white/45"}>{k}</span>
-                        <span className={r.total ? "font-extrabold" : "font-semibold"}>{val}</span>
-                      </span>
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mx-auto mt-10 hidden max-w-4xl overflow-x-auto rounded-[1.5rem] ring-1 ring-white/10 sm:block">
-              <table className="w-full min-w-[36rem] text-left text-[15px]">
-                <thead className="bg-white/[0.06] text-xs font-extrabold uppercase tracking-wider text-white/60">
-                  <tr>
-                    <th scope="col" className="px-5 py-4">{t(HK.priceCols.service)}</th>
-                    <th scope="col" className="px-4 py-4 text-right">{t(HK.priceCols.rmb)}</th>
-                    <th scope="col" className="px-4 py-4 text-right">{t(HK.priceCols.eur)}</th>
-                    <th scope="col" className="px-5 py-4 text-right">{t(HK.priceCols.fcfa)}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10">
-                  {HK.priceRows.map((r) => {
-                    const v = (x: string | { fr: string; en: string }) => (typeof x === "string" ? (en ? x.replace(/ /g, ",") : x) : t(x));
-                    return (
-                      <tr key={r.label.fr}>
-                        <th scope="row" className="px-5 py-4 font-medium text-white/85">{t(r.label)}</th>
-                        <td className="whitespace-nowrap px-4 py-4 text-right tabular-nums">{v(r.rmb)}</td>
-                        <td className="whitespace-nowrap px-4 py-4 text-right tabular-nums">{v(r.eur)}</td>
-                        <td className="whitespace-nowrap px-5 py-4 text-right tabular-nums">{v(r.fcfa)}</td>
-                      </tr>
-                    );
-                  })}
-                  <tr className="bg-brand-500 text-ink">
-                    <th scope="row" className="px-5 py-4 text-base font-extrabold">{t(HK.priceTotal.label)}</th>
-                    <td className="whitespace-nowrap px-4 py-4 text-right font-extrabold tabular-nums">{en ? "10,550" : HK.priceTotal.rmb}</td>
-                    <td className="whitespace-nowrap px-4 py-4 text-right font-extrabold tabular-nums">{en ? "1,405" : HK.priceTotal.eur}</td>
-                    <td className="whitespace-nowrap px-5 py-4 text-right font-extrabold tabular-nums">{en ? "923,000" : HK.priceTotal.fcfa}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="px-5 py-4 font-medium text-white/75">{t(HK.priceYearly.label)}</th>
-                    <td className="whitespace-nowrap px-4 py-4 text-right tabular-nums text-white/75">{t(HK.priceYearly.rmb)}</td>
-                    <td className="whitespace-nowrap px-4 py-4 text-right tabular-nums text-white/75">{t(HK.priceYearly.eur)}</td>
-                    <td className="whitespace-nowrap px-5 py-4 text-right tabular-nums text-white/75">{t(HK.priceYearly.fcfa)}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="mx-auto mt-5 max-w-4xl text-center text-sm text-white/65">{t(HK.priceNote)}</p>
-            <div className="mt-8 flex justify-center">
-              <Link href={devisHref} className={btnGold}>
-                {t(HK.ctaChoose)}
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+      {/* ---------- En-tête : promesse + certificat ---------- */}
+      <section className="tone-dark grain relative overflow-hidden bg-ink pb-20 pt-36 text-white sm:pb-24 sm:pt-44">
+        <div
+          className="pointer-events-none absolute -right-40 -top-40 size-[36rem] rounded-full bg-[radial-gradient(closest-side,rgb(247_202_15/0.16),transparent)]"
+          aria-hidden
+        />
+        <div className="container-site relative grid items-center gap-14 lg:grid-cols-[1.35fr_1fr]">
+          <div className="flex flex-col gap-6">
+            <nav
+              aria-label="Breadcrumb"
+              className="anim-rise flex flex-wrap items-center gap-2 text-sm text-white/75"
+            >
+              <Link
+                href="/services"
+                className="inline-flex min-h-11 items-center hover:text-brand-400"
+              >
+                {tn("services")}
               </Link>
+              <span className="text-brand-500">/</span>
+              <span>{t(HK.crumbImplantation)}</span>
+              <span className="text-brand-500">/</span>
+              <span className="text-white" aria-current="page">
+                {t(HK.crumbHk)}
+              </span>
+            </nav>
+            <h1
+              className="anim-rise display text-[2.9rem] leading-[0.92] text-white [overflow-wrap:anywhere] sm:text-7xl lg:text-[4.25rem] xl:text-[4.75rem]"
+              style={{ ["--delay" as string]: "0.1s" }}
+            >
+              {rich(t(HK.heroTitle))}
+            </h1>
+            <p
+              className="anim-rise max-w-xl text-lg text-white/80"
+              style={{ ["--delay" as string]: "0.2s" }}
+            >
+              {t(HK.heroText)}
+            </p>
+            <div
+              className="anim-rise flex flex-col gap-3 sm:flex-row sm:flex-wrap"
+              style={{ ["--delay" as string]: "0.3s" }}
+            >
+              <Link
+                href={devisHref}
+                className="btn-gold group inline-flex items-center justify-center gap-2.5 rounded-xl px-6 py-4 text-sm font-extrabold"
+              >
+                {t(HK.ctaChoose)}
+                <ArrowRight
+                  className="size-4 transition-transform group-hover:translate-x-1"
+                  aria-hidden
+                />
+              </Link>
+              <a
+                href={HK_PDF.href}
+                download={HK_PDF.fileName}
+                className="inline-flex items-center justify-center gap-2.5 rounded-xl border-2 border-white/30 px-6 py-3.5 text-sm font-extrabold text-white transition hover:border-brand-500 hover:text-brand-400"
+              >
+                <Download className="size-4" aria-hidden />
+                {t(HK.ctaDownload)}
+              </a>
             </div>
-          </Reveal>
+            <p
+              className="anim-rise text-sm text-white/60"
+              style={{ ["--delay" as string]: "0.35s" }}
+            >
+              {rich(t(HK.heroPrice))}
+            </p>
+          </div>
+
+          {/* Visuel : le certificat de constitution, tamponné */}
+          <div
+            className="anim-rise relative mx-auto hidden h-[27rem] w-[22rem] sm:block"
+            style={{ ["--delay" as string]: "0.25s" }}
+            aria-hidden
+          >
+            <div className="absolute left-10 top-8 h-[24rem] w-[19rem] rotate-6 rounded-xl bg-cream-dark" />
+            <div className="absolute left-2 top-2 flex h-[25rem] w-80 -rotate-3 flex-col gap-3 rounded-xl bg-cream p-8 text-ink shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)]">
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-brand-700">
+                {t(HK.certRegistry)}
+              </span>
+              <span className="display text-[1.9rem] leading-[0.95]">
+                Certificate of Incorporation
+              </span>
+              <span className="h-px bg-line" />
+              <span className="text-xs text-ink-subtle">Company name</span>
+              <span className="text-[15px] font-extrabold">
+                {t(HK.certName)}
+              </span>
+              <span className="text-xs text-ink-subtle">
+                Date of incorporation
+              </span>
+              <span className="text-sm font-bold">J + 5</span>
+              <span className="mt-auto h-1.5 w-3/4 rounded-full bg-line" />
+              <span className="h-1.5 w-1/2 rounded-full bg-line" />
+              <span className="brush-cn absolute bottom-7 right-7 flex size-[5.25rem] -rotate-[14deg] items-center justify-center rounded-full border-4 border-cinnabar-500 text-3xl text-cinnabar-500">
+                香港
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Étapes */}
-      <section className="py-16 sm:py-24" aria-labelledby="hk-steps">
-        <div className="container-site">
-          <SectionTitle id="hk-steps" className="text-center">{t(HK.stepsTitle)}</SectionTitle>
-          <Stagger as="ol" className="mx-auto mt-12 max-w-4xl space-y-4">
-            {HK.steps.map((s, i) => (
-              <StaggerItem key={s.title.fr} as="li">
-                <div className="flex gap-5 rounded-[1.5rem] bg-white p-6 ring-1 ring-ink/10 sm:items-center sm:p-7">
-                  <span className="display flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-500 text-2xl text-ink">
-                    {i + 1}
+      {/* ---------- Bande or : 4 chiffres clés ---------- */}
+      <section className="bg-brand-500 py-7" aria-label={t(HK.tagline)}>
+        <Stagger
+          as="ul"
+          className="container-site grid gap-5 text-ink sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {HK.band.map((b) => (
+            <StaggerItem key={b.value.fr} as="li">
+              <strong className="display block text-[2rem] leading-none lg:text-[2.1rem] xl:text-4xl">
+                {t(b.value)}
+              </strong>
+              <span className="text-sm font-medium">{t(b.label)}</span>
+            </StaggerItem>
+          ))}
+        </Stagger>
+      </section>
+
+      {/* ---------- Calendrier + encadré prix ---------- */}
+      <section className="py-20 sm:py-28" aria-labelledby="hk-cal">
+        <div className="container-site grid items-start gap-12 lg:grid-cols-[1.6fr_1fr]">
+          <div>
+            <Reveal>
+              <p className={EYEBROW}>{t(HK.calEyebrow)}</p>
+              <h2 id="hk-cal" className={`${H2} mt-3`}>
+                {t(HK.calTitle)}
+              </h2>
+            </Reveal>
+            <Stagger
+              as="ol"
+              className="mt-10 flex flex-col gap-8 border-l-[3px] border-brand-500"
+            >
+              {HK.cal.map((c) => (
+                <StaggerItem key={c.title.fr} as="li" className="relative pl-8">
+                  <span
+                    className={`absolute -left-[11.5px] top-0.5 size-5 rounded-full ring-4 ring-white ${"key" in c && c.key ? "bg-brand-500" : "bg-ink"}`}
+                    aria-hidden
+                  />
+                  <span className="text-xs font-extrabold uppercase tracking-[0.12em] text-brand-700">
+                    {t(c.time)}
                   </span>
-                  <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-6">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-extrabold text-ink">{t(s.title)}</h3>
-                      <p className="mt-1 text-[15px] text-ink-muted">{t(s.text)}</p>
-                    </div>
-                    <span className="mt-3 inline-flex shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-white sm:mt-0">
-                      {t(s.time)}
-                    </span>
-                  </div>
-                </div>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
+                  <h3 className="mt-1 text-xl font-extrabold text-ink">
+                    {t(c.title)}
+                  </h3>
+                  <p className="mt-1 text-ink-muted">{t(c.text)}</p>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
 
-      {/* Documents + comparatif */}
-      <section className="pb-16 sm:pb-24">
-        <div className="container-site grid gap-6 lg:grid-cols-2">
-          <Reveal>
-            <div className="h-full rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/10 sm:p-9" role="region" aria-labelledby="hk-docs">
-              <h2 id="hk-docs" className="display text-3xl leading-none text-ink sm:text-4xl">{t(HK.docsTitle)}</h2>
-              <ul className="mt-7 space-y-4">
-                {HK.docs.map((d) => (
-                  <li key={d.fr} className="flex gap-3 text-[15px] text-ink">
-                    <FileText className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
-                    {t(d)}
+          <Reveal delay={0.1} className="lg:sticky lg:top-28">
+            <aside
+              className="tone-dark flex flex-col gap-4 rounded-[1.75rem] bg-ink p-8 text-white"
+              aria-label={t(HK.priceTotal.label)}
+            >
+              <p className="font-extrabold text-brand-500">
+                {t(HK.priceTotal.label)}
+              </p>
+              <p className="display whitespace-nowrap text-[2.5rem] leading-[0.9] sm:text-[3.25rem]">
+                {t(HK.spotPrice)}
+              </p>
+              <p className="-mt-1 text-sm text-white/65">{t(HK.asideSub)}</p>
+              <ul className="mt-2 flex flex-col gap-2.5 text-sm">
+                {HK.aside.map((a) => (
+                  <li key={a.label.fr} className="flex justify-between gap-3">
+                    <span className="text-white/85">{t(a.label)}</span>
+                    <strong
+                      className={
+                        "gold" in a && a.gold ? "text-brand-500" : undefined
+                      }
+                    >
+                      {t(a.value)}
+                    </strong>
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 flex gap-2 text-sm text-ink-muted">
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {t(HK.docsNote)}
+              <p className="border-t border-white/15 pt-4 text-[13px] text-white/65">
+                {t(HK.asideYearly)}
               </p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <div className="h-full rounded-[1.75rem] bg-white p-7 ring-1 ring-ink/10 sm:p-9" role="region" aria-labelledby="hk-compare">
-              <h2 id="hk-compare" className="display text-3xl leading-none text-ink sm:text-4xl">{t(HK.compareTitle)}</h2>
-              <div className="mt-7 overflow-x-auto">
-                <table className="w-full min-w-[26rem] text-left text-[15px]">
-                  <thead>
-                    <tr className="text-xs font-extrabold uppercase tracking-wider text-ink-subtle">
-                      <td className="pb-3" />
-                      <th scope="col" className="pb-3 pr-3">{t(HK.compareCols.china)}</th>
-                      <th scope="col" className="pb-3 text-brand-800">{t(HK.compareCols.hk)}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-ink/10">
-                    {HK.compare.map((c) => {
-                      const no = /^(non|no)\b/i.test(t(c.hk));
-                      return (
-                        <tr key={c.criteria.fr}>
-                          <th scope="row" className="py-3.5 pr-3 font-bold text-ink">{t(c.criteria)}</th>
-                          <td className="py-3.5 pr-3 text-ink-muted">{t(c.china)}</td>
-                          <td className="py-3.5 font-semibold text-ink">
-                            <span className="inline-flex items-start gap-1.5">
-                              {no ? (
-                                <X className="mt-0.5 size-4 shrink-0 text-cinnabar-700" aria-hidden />
-                              ) : (
-                                <Check className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden />
-                              )}
-                              {t(c.hk)}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <Link href="/tarifs#offres-asie" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand-800 hover:text-ink">
-                {t(HK.compareLink)} <ArrowRight className="size-4" aria-hidden />
+              <Link
+                href={devisHref}
+                className="btn-gold mt-1 rounded-xl px-6 py-4 text-center text-sm font-extrabold"
+              >
+                {t(HK.ctaChoose)}
               </Link>
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-bold text-white underline underline-offset-4 hover:text-brand-400"
+              >
+                <MessageCircle className="size-4" aria-hidden />
+                {t(HK.whatsappShort)}
+              </a>
+              <p className="text-xs leading-relaxed text-white/50">
+                {t(HK.asideFine)}
+              </p>
+            </aside>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---------- Vivre en Chine ? ---------- */}
+      <section className="bg-cream py-20" aria-labelledby="hk-china">
+        <div className="container-site grid items-center gap-10 lg:grid-cols-2">
+          <Reveal className="flex flex-col gap-4">
+            <h2
+              id="hk-china"
+              className="display text-[2.3rem] leading-[0.92] text-ink sm:text-5xl"
+            >
+              {t(HK.chinaTitle)}
+            </h2>
+            <p className="text-[17px] text-ink-muted">{t(HK.chinaText)}</p>
+            <Link
+              href="/devis?formule=pack-installation-chine"
+              className="group inline-flex items-center gap-2 font-extrabold text-brand-700 hover:text-ink"
+            >
+              {t(HK.chinaLink)}
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-1"
+                aria-hidden
+              />
+            </Link>
+          </Reveal>
+          <Reveal delay={0.1} className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-[1.25rem] bg-white p-6 ring-2 ring-brand-500">
+              <strong className="text-ink">{t(HK.miniHk.title)}</strong>
+              <p className="mt-2 text-sm text-ink-muted">{t(HK.miniHk.text)}</p>
+            </div>
+            <div className="rounded-[1.25rem] bg-white p-6 ring-1 ring-line">
+              <strong className="text-ink">{t(HK.miniCn.title)}</strong>
+              <p className="mt-2 text-sm text-ink-muted">{t(HK.miniCn.text)}</p>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* Bon à savoir */}
-      <section className="pb-16 sm:pb-24" aria-labelledby="hk-good">
-        <div className="container-site">
-          <SectionTitle id="hk-good">{t(HK.goodTitle)}</SectionTitle>
-          <Stagger as="ul" className="mt-8 grid gap-4 md:grid-cols-2">
-            {HK.good.map((g) => (
-              <StaggerItem key={g.fr} as="li">
-                <div className="flex h-full gap-3 rounded-2xl bg-white p-6 text-[15px] text-ink ring-1 ring-ink/10">
-                  <Info className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
-                  {t(g)}
-                </div>
-              </StaggerItem>
-            ))}
-          </Stagger>
+      {/* ---------- Fiche PDF ---------- */}
+      <section className="py-20 sm:py-28" aria-labelledby="hk-pdf">
+        <div className="container-site grid items-center gap-12 lg:grid-cols-2">
+          {/* Aperçu des 3 pages */}
           <Reveal>
-            <p className="mt-6 text-[15px] font-semibold text-ink">{t(HK.liveHk)}</p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* PDF + prochaine étape */}
-      <section className="pb-20 sm:pb-28" aria-labelledby="hk-next">
-        <div className="container-site">
-          <Reveal scale={0.97} direction="none">
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand-300 via-brand-500 to-brand-600 px-7 py-12 sm:px-12 sm:py-16">
-              <div className="corrugated-light absolute inset-0" aria-hidden />
-              <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
-                <div>
-                  <h2 id="hk-next" className="display text-[2.4rem] leading-[0.95] text-ink sm:text-6xl">{t(HK.nextTitle)}</h2>
-                  <p className="mt-5 max-w-xl text-lg font-medium text-ink/80">{t(HK.nextText)}</p>
-                  <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                    <a
-                      href={waHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2.5 rounded-xl bg-ink px-7 py-4 font-extrabold text-white transition hover:bg-ink-700"
-                    >
-                      <MessageCircle className="size-5 text-brand-500" aria-hidden /> {t(HK.ctaWhatsapp)}
-                    </a>
-                    <Link
-                      href={devisHref}
-                      className="flex items-center justify-center gap-2.5 rounded-xl border-2 border-ink px-7 py-3.5 font-bold text-ink transition hover:bg-ink hover:text-white"
-                    >
-                      {t(HK.ctaChoose)} <ArrowRight className="size-5" aria-hidden />
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="rounded-[1.75rem] bg-white p-7 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.45)] sm:p-8">
-                  <div className="flex items-start gap-4">
-                    <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-cinnabar-500 text-white">
-                      <FileText className="size-7" aria-hidden />
-                    </span>
-                    <div>
-                      <h3 className="text-xl font-extrabold text-ink">{t(HK.pdfTitle)}</h3>
-                      <p className="mt-1 text-xs font-bold uppercase tracking-wider text-ink-subtle">{pdfSize}</p>
-                    </div>
-                  </div>
-                  <p className="mt-5 text-[15px] text-ink-muted">{t(HK.pdfText)}</p>
-                  <a
-                    href={HK_PDF.href}
-                    download={HK_PDF.fileName}
-                    className="mt-6 flex items-center justify-center gap-2.5 rounded-xl bg-ink px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-ink-700"
-                  >
-                    <Download className="size-4 text-brand-500" aria-hidden /> {t(HK.ctaDownload)}
-                  </a>
-                </div>
+            <div className="flex justify-center gap-3.5 sm:gap-5" aria-hidden>
+              <div className="flex h-44 w-32 -rotate-[5deg] flex-col gap-1.5 rounded-md bg-white p-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] ring-1 ring-line">
+                <span className="h-2 rounded-sm bg-ink" />
+                <span className="h-1.5 w-3/4 bg-brand-500" />
+                <span className="h-1 bg-line" />
+                <span className="h-1 bg-line" />
+                <span className="h-8 bg-cream" />
+                <span className="h-1 w-2/3 bg-line" />
+              </div>
+              <div className="-mt-5 flex h-44 w-32 flex-col gap-1.5 rounded-md bg-white p-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] ring-1 ring-line">
+                <span className="h-2 rounded-sm bg-ink" />
+                <span className="h-1 bg-line" />
+                <span className="h-1 w-4/5 bg-line" />
+                <span className="h-10 bg-cream" />
+                <span className="h-1 bg-line" />
+              </div>
+              <div className="flex h-44 w-32 rotate-[5deg] flex-col gap-1.5 rounded-md bg-white p-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] ring-1 ring-line">
+                <span className="h-2 rounded-sm bg-ink" />
+                <span className="h-1 bg-line" />
+                <span className="h-6 rounded-sm bg-brand-500" />
+                <span className="h-1 bg-line" />
+                <span className="h-1 w-1/2 bg-line" />
               </div>
             </div>
+          </Reveal>
+          <Reveal delay={0.1} className="flex flex-col gap-4">
+            <h2
+              id="hk-pdf"
+              className="display text-[2.3rem] leading-[0.92] text-ink sm:text-5xl"
+            >
+              {t(HK.pdfTitle3)}
+            </h2>
+            <p className="text-[17px] text-ink-muted">{t(HK.pdfText3)}</p>
+            <a
+              href={HK_PDF.href}
+              download={HK_PDF.fileName}
+              className="inline-flex items-center justify-center gap-2.5 self-start rounded-xl bg-ink px-6 py-4 text-sm font-extrabold text-white transition hover:bg-ink-700"
+            >
+              <Download className="size-4 text-brand-500" aria-hidden />
+              {t(HK.pdfButton)}
+            </a>
           </Reveal>
         </div>
       </section>

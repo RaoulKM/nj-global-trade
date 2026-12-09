@@ -1,15 +1,15 @@
-Offre Société à Hong Kong : page dédiée, mise en avant et fiche PDF
+Service « Implantation en Asie » + nouvelle page Hong Kong (maquette B)
 
-- Nouvelle page /societe-hong-kong (FR + EN) reprenant la fiche 2027 :
-  ce que vous obtenez, tableau des prix (RMB, €, FCFA), 5 étapes,
-  documents à fournir, comparatif Chine / Hong Kong, bon à savoir
-- Fiche PDF téléchargeable : public/docs/NJ-Global-Trade-Societe-Hong-Kong-2027.pdf
-- Bandeau de mise en avant sur l'accueil (après les tarifs) et en haut
-  de la page Tarifs ; lien « Fiche détaillée et PDF » sur la carte du pack
-- WhatsApp pré-rempli avec « HONG KONG », bouton devis pré-sélectionné
-- Lien dans le pied de page et le menu mobile, page ajoutée au sitemap,
-  données structurées (Service + Offer) pour Google
-- PageHero accepte un sur-titre et des boutons
+- Nouveau service « Implantation en Asie » (migration + valeurs par défaut),
+  placé après Conseils : carte large dans la grille Services avec deux accès,
+  Société à Hong Kong (dès 923 000 F) et Société en Chine (dès 2 285 000 F)
+- La carte « besoin spécifique » complète automatiquement la dernière ligne
+- Page /societe-hong-kong refaite selon la maquette B « Le dossier » :
+  promesse + certificat tamponné, bande or des 4 chiffres clés, calendrier
+  jour par jour, encadré prix fixe à côté, bloc « Vous voulez vivre en Chine ? »,
+  aperçu et téléchargement de la fiche PDF
+- Liens des services centralisés (src/lib/service-href.ts) : pied de page,
+  pages service et grille pointent Implantation vers /societe-hong-kong
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_017AwAjxSX1oK58VxDVMC2jx
