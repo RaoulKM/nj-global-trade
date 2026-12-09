@@ -309,17 +309,19 @@
   "Offers": {
     "eyebrow": "Plans & pricing",
     "title": "<m>Clear</m> prices, no surprises",
-    "subtitle": "Pick the plan that fits your project. You know what you pay before we start.",
-    "pageSubtitle": "Consultation, factory audit, sourcing, business trip or full support: our plans and their prices.",
+    "subtitle": "Three ways to get started. You know what you pay before we begin.",
+    "pageSubtitle": "Advice, sourcing, logistics, a company in China or Hong Kong, e-commerce: all our plans and their prices.",
     "duration": "Duration",
-    "cta": "Choose this plan",
+    "cta": "I choose this plan",
     "ctaQuote": "Request a quote",
     "whatsapp": "A question? Message us on WhatsApp",
-    "note": "Indicative prices in CFA francs. Shipping and customs fees are not included unless stated.",
+    "note": "Prices in CFA francs, with the equivalent in euros and Canadian dollars. International shipping and customs duties not included unless stated.",
     "seeAll": "See all prices",
     "includes": "What's included",
     "was": "Instead of",
     "save": "You save {amount}",
-    "promo": "Special offer"
+    "promo": "Special offer",
+    "seeAllCount": "See all {count} plans and prices",
+    "jumpTo": "Jump to a section"
   }
 }

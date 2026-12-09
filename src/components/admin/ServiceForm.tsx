@@ -12,6 +12,8 @@ export const ICON_LABELS: Record<string, string> = {
   "search-check": "Loupe (sourcing)", ship: "Navire", truck: "Camion", lightbulb: "Ampoule (conseil)",
   "shopping-bag": "Sac (e-commerce)", cpu: "Puce (solutions)", package: "Colis", boxes: "Cartons", globe: "Globe",
   "messages-square": "Bulles (conseil)", "shield-check": "Bouclier (audit)", search: "Loupe", plane: "Avion (voyage)", crown: "Couronne (premium)", sparkles: "Étincelles",
+  factory: "Usine (équipement)", stamp: "Tampon (visa)", building: "Immeuble (société en Chine)", landmark: "Monument (Hong Kong)",
+  compass: "Boussole (accompagnement)", "shopping-cart": "Chariot (achat)",
 };
 
 export function ServiceForm({ item, canDelete }: { item?: Service; canDelete: boolean }) {

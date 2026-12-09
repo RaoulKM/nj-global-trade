@@ -11,6 +11,7 @@ import { SERVICE_ICONS } from "@/components/ui/ServiceIcon";
 import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { activePromo } from "@/lib/promo";
+import { HOME_OFFERS_MAX, OFFER_CATEGORIES } from "@/lib/offer-categories";
 
 export const metadata: Metadata = { title: "Formule" };
 
@@ -49,6 +50,13 @@ export default async function EditOffer({ params, searchParams }: { params: Prom
             defaultValue={item?.icon ?? "sparkles"}
             options={Object.keys(SERVICE_ICONS).map((k) => ({ value: k, label: ICON_LABELS[k] ?? k }))}
           />
+          <SelectField
+            name="category"
+            label="Rubrique de la page Tarifs"
+            defaultValue={item?.category ?? ""}
+            hint="La page Tarifs range les formules par rubrique."
+            options={[...OFFER_CATEGORIES.map((c) => ({ value: c.key, label: c.titleFr })), { value: "", label: "Autres formules" }]}
+          />
         </FormSection>
 
         <FormSection title="Le prix" description="Écrivez le prix comme il doit s'afficher : « 30 000 FCFA », « 5 à 15 % », « Sur devis »…">
@@ -81,6 +89,12 @@ export default async function EditOffer({ params, searchParams }: { params: Prom
         <FormSection title="Mise en avant">
           <Bilingual name="badge" label="Étiquette" hint="Ex. « Populaire », « Nouveau ». Laissez vide pour ne rien afficher." defaults={{ fr: item?.badgeFr, en: item?.badgeEn }} />
           <Toggle name="highlighted" label="Carte mise en avant (fond noir et or)" defaultChecked={item?.highlighted ?? false} />
+          <Toggle
+            name="showOnHome"
+            label="Afficher sur l'accueil"
+            hint={`${HOME_OFFERS_MAX} formules maximum sur l'accueil. Toutes les formules visibles sont sur la page Tarifs.`}
+            defaultChecked={item?.showOnHome ?? false}
+          />
           <TextField name="order" label="Position" type="number" defaultValue={next} hint="1 = en premier." />
           <Toggle name="published" label="Visible sur le site" defaultChecked={item?.published ?? true} />
         </FormSection>

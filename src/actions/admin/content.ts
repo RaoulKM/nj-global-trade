@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { HOME_OFFERS_MAX } from "@/lib/offer-categories";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -366,6 +367,8 @@ const offerSchema = z.object({
   promoLabelEn: z.string().max(60).nullable(),
   promoEndsAt: z.date().nullable(),
   highlighted: z.boolean(),
+  category: z.string().max(40),
+  showOnHome: z.boolean(),
   order: z.number().int(),
   published: z.boolean(),
 });
@@ -402,10 +405,18 @@ export async function saveOfferAction(_: ActionState, fd: FormData): Promise<Act
     promoLabelEn: bool(fd, "promoOn") ? opt(fd, "promoLabelEn") : null,
     promoEndsAt: bool(fd, "promoOn") ? endOfDayDouala(str(fd, "promoEndsAt")) : null,
     highlighted: bool(fd, "highlighted"),
+    category: str(fd, "category"),
+    showOnHome: bool(fd, "showOnHome"),
     order: int(fd, "order"),
     published: bool(fd, "published"),
   });
   if (!parsed.success) return { errors: fieldErrors(parsed.error.issues) };
+  // Accueil : 3 formules maximum
+  if (parsed.data.showOnHome && parsed.data.published) {
+    const others = await prisma.offer.count({ where: { showOnHome: true, published: true, ...(id && { NOT: { id } }) } });
+    if (others >= HOME_OFFERS_MAX)
+      return { errors: { showOnHome: `L'accueil affiche déjà ${HOME_OFFERS_MAX} formules : décochez d'abord « Afficher sur l'accueil » sur une autre formule.` } };
+  }
   if (bool(fd, "promoOn") && !parsed.data.promoPriceFr) return { errors: { promoPriceFr: "Promotion : indiquez le nouveau prix (FR)" } };
   if (parsed.data.promoEndsAt && parsed.data.promoEndsAt.getTime() < Date.now()) return { errors: { promoEndsAt: "Promotion : la date de fin est déjà passée" } };
   const clash = await prisma.offer.findFirst({ where: { slug: parsed.data.slug, ...(id && { NOT: { id } }) } });

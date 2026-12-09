@@ -111,6 +111,10 @@ model Offer {
   promoLabelEn String?
   promoEndsAt  DateTime?
   highlighted Boolean  @default(false)
+  // Rubrique de la page /tarifs : conseils, sourcing, logistique, asie, ecommerce (src/lib/offer-categories.ts)
+  category    String   @default("")
+  // Affichée sur l'accueil (3 formules maximum) ; toutes les formules publiées sont sur /tarifs
+  showOnHome  Boolean  @default(false)
   order       Int      @default(0)
   published   Boolean  @default(true)
   createdAt   DateTime @default(now())

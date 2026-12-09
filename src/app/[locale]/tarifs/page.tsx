@@ -31,7 +31,7 @@ export default async function PricingPage({ params }: Props) {
         subtitle={t("pageSubtitle")}
         crumbs={[{ label: tn("home"), href: "/" }, { label: tn("pricing") }]}
       />
-      <OffersSection withHeading={false} />
+      <OffersSection variant="full" />
       <FaqSection faqs={faqs.slice(0, 4)} />
       <CtaSection />
     </>

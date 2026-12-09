@@ -1,5 +1,11 @@
 import {
   Boxes,
+  Building2,
+  Compass,
+  Factory,
+  Landmark,
+  ShoppingCart,
+  Stamp,
   Cpu,
   Crown,
   MessagesSquare,
@@ -37,6 +43,12 @@ export const SERVICE_ICONS = {
   plane: Plane,
   crown: Crown,
   sparkles: Sparkles,
+  factory: Factory,
+  stamp: Stamp,
+  building: Building2,
+  landmark: Landmark,
+  compass: Compass,
+  "shopping-cart": ShoppingCart,
 } as const;
 
 export type ServiceIconName = keyof typeof SERVICE_ICONS;

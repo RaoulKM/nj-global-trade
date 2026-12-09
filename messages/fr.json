@@ -309,17 +309,19 @@
   "Offers": {
     "eyebrow": "Formules & tarifs",
     "title": "Des prix <m>clairs</m>, sans surprise",
-    "subtitle": "Choisissez la formule qui correspond à votre projet. Vous savez ce que vous payez avant de commencer.",
-    "pageSubtitle": "Consultation, audit d'usine, sourcing, voyage d'affaires ou accompagnement complet : nos formules et leurs prix.",
+    "subtitle": "Trois façons de commencer. Vous savez ce que vous payez avant que nous démarrions.",
+    "pageSubtitle": "Conseils, sourcing, logistique, société en Chine ou à Hong Kong, e-commerce : toutes nos offres et leurs prix.",
     "duration": "Durée",
-    "cta": "Choisir cette formule",
+    "cta": "Je choisis cette offre",
     "ctaQuote": "Demander un devis",
     "whatsapp": "Une question ? Écrivez-nous sur WhatsApp",
-    "note": "Prix indicatifs en francs CFA. Les frais de transport et de douane ne sont pas inclus, sauf mention contraire.",
+    "note": "Prix en francs CFA, avec l'équivalent en euros et en dollars canadiens. Transport international et droits de douane non compris, sauf mention contraire.",
     "seeAll": "Voir tous les tarifs",
     "includes": "Ce qui est inclus",
     "was": "Au lieu de",
     "save": "Vous économisez {amount}",
-    "promo": "Promotion"
+    "promo": "Promotion",
+    "seeAllCount": "Voir nos {count} offres et leurs prix",
+    "jumpTo": "Aller à une rubrique"
   }
 }

@@ -1,21 +1,15 @@
-Dashboard complet, formules & tarifs avec promos, pays desservis
+Grille tarifaire v6 : 3 offres sur l'accueil, page Tarifs par rubrique
 
-- Dashboard admin : connexion sécurisée (verrouillage après 5 essais,
-  mot de passe oublié, invitations), demandes de devis et messages avec
-  réponses par email/WhatsApp, notifications email, gestion du contenu
-  du site, équipe et paramètres
-- Design plus humain : accueil centré sur les clients qui attendent,
-  avatars, fil d'activité, courbe des demandes et entonnoir des devis
-- Formulaires publics envoyés via /api/forms (corrige l'erreur
-  « Server Action not found » après un redéploiement)
-- Page Tarifs : formules gérées depuis le dashboard, promotions avec
-  ancien prix barré, remise, économie et compte à rebours
-- Pays desservis : 12 pays ajoutés, routes depuis la Chine,
-  drapeaux qui défilent sous le globe
-- Mobile : logo complet dans le menu, titres qui ne débordent plus,
-  grille des réalisations, carrousel, petits écrans (320 px)
-- Correctif : la confirmation de suppression ne crée plus de
-  formulaire imbriqué dans les pages d'édition
+- 13 offres de la grille v6 (8 décembre 2026) : prix en FCFA avec
+  équivalents en € et CA$, ce qui est inclus, mentions obligatoires
+- Accueil : 3 offres (Consultation, Pack Premium, Achat clé en main)
+  et bouton « Voir nos 13 offres » vers /tarifs
+- Page Tarifs : offres rangées par rubrique (Conseils, Sourcing,
+  Logistique, S'implanter en Asie, E-commerce) avec raccourcis
+- Dashboard : rubrique et case « Afficher sur l'accueil » (3 maximum)
+- Migration : nouveaux champs + mise à jour des prix en base au
+  déploiement ; anciennes formules masquées, promotions arrêtées
+- Nouvelles icônes (usine, visa, société, Hong Kong, accompagnement, achat)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_017AwAjwrFkLtAwZ3s7xz84R
+Claude-Session: https://claude.ai/code/session_017AwAjxSX1oK58VxDVMC2jx

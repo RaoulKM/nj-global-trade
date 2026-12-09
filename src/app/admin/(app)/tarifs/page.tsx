@@ -7,6 +7,9 @@ import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { activePromo } from "@/lib/promo";
+import { HOME_OFFERS_MAX, OFFER_CATEGORIES } from "@/lib/offer-categories";
+
+const categoryLabel = (key: string) => OFFER_CATEGORIES.find((c) => c.key === key)?.titleFr ?? "Autres formules";
 
 export const metadata: Metadata = { title: "Formules & tarifs" };
 
@@ -14,11 +17,12 @@ export default async function OffersList({ searchParams }: { searchParams: Promi
   await requireUser();
   const { supprime } = await searchParams;
   const items = await prisma.offer.findMany({ orderBy: { order: "asc" } });
+  const onHome = items.filter((o) => o.showOnHome && o.published).length;
   return (
     <>
       <PageHeader
         title="Formules & tarifs"
-        description="Les prix affichés sur la page Tarifs et sur la page Services du site. Changez un prix ici : le site est mis à jour tout de suite."
+        description={`Les prix affichés sur le site. L'accueil montre ${HOME_OFFERS_MAX} formules (en ce moment : ${onHome}), la page Tarifs les montre toutes, rangées par rubrique. Changez un prix ici : le site est mis à jour tout de suite.`}
         actions={
           <ButtonLink href="/tarifs/nouveau">
             <Plus className="size-4" aria-hidden /> Nouvelle formule
@@ -49,10 +53,12 @@ export default async function OffersList({ searchParams }: { searchParams: Promi
                   <span className="flex flex-wrap justify-end gap-1.5">
                     {o.badgeFr && <Badge tone="gold">{o.badgeFr}</Badge>}
                     {o.highlighted && <Badge tone="dark">Mise en avant</Badge>}
+                    {o.showOnHome && o.published && <Badge tone="gold">Accueil</Badge>}
                     {!o.published && <Badge>Masquée</Badge>}
                   </span>
                 </span>
-                <span className="mt-3 text-[17px] font-extrabold text-ink">{o.titleFr}</span>
+                <span className="mt-3 text-xs font-bold uppercase tracking-wider text-ink/50">{categoryLabel(o.category)}</span>
+                <span className="mt-0.5 text-[17px] font-extrabold text-ink">{o.titleFr}</span>
                 <span className="mt-1 line-clamp-2 text-sm text-ink/65">{o.descFr}</span>
                 <span className="mt-auto pt-4">
                   {activePromo(o, "fr") ? (
