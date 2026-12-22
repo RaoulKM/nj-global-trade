@@ -1,6 +1,10 @@
+"use client";
+
+import { useState } from "react";
+
 /**
- * Courbe douce des demandes par semaine (SVG rendu côté serveur, sans librairie).
- * Pas de barres : une ligne et une aire légère, le point de la semaine en cours mis en avant.
+ * Courbe douce des demandes par semaine (SVG, sans librairie).
+ * Se dessine à l'affichage ; survol / flèches du clavier → repère + bulle de la semaine.
  */
 const W = 640;
 const H = 170;
@@ -34,15 +38,44 @@ export function TrendLine({ points }: { points: Point[] }) {
   const line = smoothPath(xy, base);
   const area = `${line} L${xy[xy.length - 1][0]},${base} L${xy[0][0]},${base} Z`;
   const last = xy[xy.length - 1];
-  const lastCount = points[points.length - 1]?.count ?? 0;
+  const [active, setActive] = useState<number | null>(null);
+  const shown = active ?? xy.length - 1; // sans survol : la semaine en cours
+  const [sx, sy] = xy[shown];
+  const sp = points[shown];
+
+  const pick = (e: React.PointerEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * W;
+    setActive(Math.max(0, Math.min(xy.length - 1, Math.round((x - PAD.left) / step))));
+  };
+  const onKey = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    setActive((a) => Math.max(0, Math.min(xy.length - 1, (a ?? xy.length - 1) + (e.key === "ArrowLeft" ? -1 : 1))));
+  };
+  const tipX = Math.max(70, Math.min(W - 70, sx));
+  const tipY = Math.max(sy - 30, 4);
 
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="h-auto w-full overflow-visible"
+      className="h-auto w-full touch-none overflow-visible outline-none focus-visible:rounded-xl focus-visible:ring-2 focus-visible:ring-brand-500"
+      onPointerMove={pick}
+      onPointerDown={pick}
+      onPointerLeave={() => setActive(null)}
+      onKeyDown={onKey}
+      onBlur={() => setActive(null)}
+      tabIndex={0}
       role="img"
       aria-label={`Demandes par semaine sur ${points.length} semaines : ${points.map((p) => p.count).join(", ")}`}
     >
+      <style>{`
+        .nj-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nj-draw 1.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+        .nj-fade { animation: nj-fade 0.8s ease 0.5s both; }
+        @keyframes nj-draw { to { stroke-dashoffset: 0; } }
+        @keyframes nj-fade { from { opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .nj-draw, .nj-fade { animation: none; stroke-dashoffset: 0; } }
+      `}</style>
       <defs>
         <linearGradient id="nj-trend" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#f7ca0f" stopOpacity="0.35" />
@@ -54,22 +87,28 @@ export function TrendLine({ points }: { points: Point[] }) {
         <line key={f} x1={PAD.left} x2={W - PAD.right} y1={y(max * f)} y2={y(max * f)} stroke="#efe9dc" strokeDasharray="4 6" />
       ))}
       <line x1={PAD.left} x2={W - PAD.right} y1={base} y2={base} stroke="#e6dfcf" />
-      <path d={area} fill="url(#nj-trend)" />
-      <path d={line} fill="none" stroke="#e0b20a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={area} fill="url(#nj-trend)" className="nj-fade" />
+      <path d={line} pathLength={1} className="nj-draw" fill="none" stroke="#e0b20a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      {/* repère vertical de la semaine survolée */}
+      {active !== null && <line x1={sx} x2={sx} y1={PAD.top - 6} y2={base} stroke="#0a0a0a" strokeOpacity="0.15" strokeDasharray="3 4" />}
       {xy.map(([cx, cy], i) => (
-        <g key={i}>
-          <title>{`${points[i].label} : ${points[i].count} demande${points[i].count > 1 ? "s" : ""}`}</title>
-          <circle cx={cx} cy={cy} r="12" fill="transparent" />
-          {i < xy.length - 1 && <circle cx={cx} cy={cy} r="3.5" fill="#fff" stroke="#e0b20a" strokeWidth="2" />}
+        <g key={i} className="nj-fade">
+          {i < xy.length - 1 && (
+            <circle cx={cx} cy={cy} r={i === active ? 5.5 : 3.5} fill={i === active ? "#f7ca0f" : "#fff"} stroke="#e0b20a" strokeWidth="2" style={{ transition: "r 0.2s ease, fill 0.2s ease" }} />
+          )}
         </g>
       ))}
       {/* semaine en cours */}
       <circle cx={last[0]} cy={last[1]} r="11" fill="#f7ca0f" fillOpacity="0.25" />
       <circle cx={last[0]} cy={last[1]} r="6" fill="#f7ca0f" stroke="#fff" strokeWidth="2.5" />
-      <g transform={`translate(${Math.min(last[0], W - 40)}, ${Math.max(last[1] - 22, 12)})`}>
-        <rect x="-24" y="-13" width="48" height="22" rx="11" fill="#0a0a0a" />
-        <text x="0" y="2.5" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">
-          {lastCount}
+      {/* bulle : semaine survolée, sinon semaine en cours */}
+      <g transform={`translate(${tipX}, ${tipY})`} style={{ transition: "transform 0.25s cubic-bezier(0.16,1,0.3,1)" }} className="nj-fade">
+        <rect x="-66" y="-30" width="132" height="40" rx="12" fill="#0a0a0a" />
+        <text x="0" y="-14" textAnchor="middle" fontSize="11" fill="#fff" fillOpacity="0.7">
+          {active === null ? "Cette semaine" : sp.label}
+        </text>
+        <text x="0" y="3" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">
+          {sp.count} demande{sp.count > 1 ? "s" : ""}
         </text>
       </g>
     </svg>

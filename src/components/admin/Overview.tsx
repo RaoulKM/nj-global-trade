@@ -221,16 +221,16 @@ export async function Overview({ searchParams }: { searchParams: Promise<{ inter
       </section>
 
       {/* ---------- Le mois en chiffres ---------- */}
-      <h2 className="mb-3 mt-8 text-[17px] font-extrabold tracking-[-0.01em] text-ink">Ces 30 derniers jours</h2>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <h2 className="mb-4 mt-10 text-[17px] font-extrabold tracking-[-0.01em] text-ink">Ces 30 derniers jours</h2>
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
         <Kpi label="Demandes de devis" value={devisNow} prev={devisPrev} href="/devis" icon={Inbox} />
         <Kpi label="Devis gagnés" value={wonNow} prev={wonPrev} href="/devis?statut=WON" icon={Trophy} tint="#d3efe5" ink="#0b5e48" />
         <Kpi label="Messages reçus" value={msgNow} prev={msgPrev} href="/messages" icon={Mail} tint="#dbe8fb" ink="#1f4d8a" />
         <Kpi label="Clics vers WhatsApp" value={waNow} prev={waPrev} icon={MessageCircle} tint="#d3efe5" ink="#0b5e48" />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-6">
+      <div className="mt-3 grid gap-3 sm:mt-5 sm:gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-3 sm:space-y-5">
           {/* ---------- Ils attendent ---------- */}
           <Card>
             <CardHeader
@@ -321,7 +321,7 @@ export async function Overview({ searchParams }: { searchParams: Promise<{ inter
           </Card>
         </div>
 
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-3 sm:space-y-5">
           {/* ---------- Fil d'activité ---------- */}
           <Card>
             <CardHeader title="Ce qui s'est passé" description="Les dernières nouvelles des clients et de l'équipe." />
