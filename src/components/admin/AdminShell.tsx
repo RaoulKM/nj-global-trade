@@ -150,30 +150,8 @@ export function AdminShell({ user, counts, siteUrl, children }: Props) {
 
   const footer = (
     <div className="border-t border-[#ebe5d8] p-3">
-      <a
-        href={siteUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mb-1 flex min-h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-semibold text-ink/70 hover:bg-[#f3eee3] hover:text-ink"
-      >
-        <ExternalLink className="size-[18px]" aria-hidden /> Voir le site
-      </a>
-      <Link
-        href="/compte"
-        aria-current={isActive("/compte") ? "page" : undefined}
-        className={cn(
-          "flex items-center gap-3 rounded-xl px-3 py-2.5 transition",
-          isActive("/compte") ? "bg-brand-100" : "hover:bg-[#f3eee3]",
-        )}
-      >
-        <Avatar name={user.name} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold text-ink">{user.name}</span>
-          <span className="block truncate text-xs text-ink/60">{user.role === "ADMIN" ? "Administrateur" : "Éditeur"} · mon compte</span>
-        </span>
-      </Link>
       <form action={logoutAction}>
-        <button type="submit" className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-[14px] font-semibold text-ink/60 hover:bg-[#f3eee3] hover:text-ink">
+        <button type="submit" className="flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-[14px] font-semibold text-ink/60 hover:bg-[#f3eee3] hover:text-ink">
           <LogOut className="size-[18px]" aria-hidden /> Se déconnecter
         </button>
       </form>
@@ -235,9 +213,10 @@ export function AdminShell({ user, counts, siteUrl, children }: Props) {
               href={siteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden min-h-10 items-center gap-2 rounded-xl px-3 text-[13px] font-bold text-ink/70 transition hover:bg-[#f3eee3] hover:text-ink md:inline-flex"
+              aria-label="Voir le site"
+              className="inline-flex size-10 items-center justify-center gap-2 rounded-xl text-[13px] font-bold text-ink/70 transition hover:bg-[#f3eee3] hover:text-ink md:w-auto md:px-3"
             >
-              <ExternalLink className="size-4" aria-hidden /> Voir le site
+              <ExternalLink className="size-4" aria-hidden /> <span className="hidden md:inline">Voir le site</span>
             </a>
             <Link
               href={counts.devis > 0 || counts.messages === 0 ? "/devis" : "/messages"}
