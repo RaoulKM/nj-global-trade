@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
-import { FilterTabs } from "@/components/admin/ListControls";
+import { ViewToggle } from "@/components/admin/ListControls";
 import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
 
@@ -29,15 +29,7 @@ export default async function Realisations({ searchParams }: { searchParams: Pro
         <Card><EmptyState title="Aucune réalisation" text="Ajoutez votre premier projet livré pour rassurer les visiteurs." action={<ButtonLink href="/realisations/nouveau">Ajouter un projet</ButtonLink>} /></Card>
       ) : (
         <>
-        <div className="mb-5">
-          <FilterTabs
-            current={table ? "tableau" : "cartes"}
-            tabs={[
-              { key: "cartes", label: "Cartes", href: "/realisations" },
-              { key: "tableau", label: "Tableau", href: "/realisations?vue=tableau" },
-            ]}
-          />
-        </div>
+        <ViewToggle base="/realisations" table={table} />
         {table ? (
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">

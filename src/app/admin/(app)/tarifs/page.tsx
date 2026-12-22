@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock, Plus, Tag } from "lucide-react";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
+import { ViewToggle } from "@/components/admin/ListControls";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { requireUser } from "@/lib/admin/session";
 import { prisma } from "@/lib/prisma";
@@ -13,9 +14,10 @@ const categoryLabel = (key: string) => OFFER_CATEGORIES.find((c) => c.key === ke
 
 export const metadata: Metadata = { title: "Formules & tarifs" };
 
-export default async function OffersList({ searchParams }: { searchParams: Promise<{ supprime?: string }> }) {
+export default async function OffersList({ searchParams }: { searchParams: Promise<{ supprime?: string; vue?: string }> }) {
   await requireUser();
-  const { supprime } = await searchParams;
+  const { supprime, vue } = await searchParams;
+  const table = vue === "tableau";
   const items = await prisma.offer.findMany({ orderBy: { order: "asc" } });
   const onHome = items.filter((o) => o.showOnHome && o.published).length;
   return (
@@ -35,7 +37,69 @@ export default async function OffersList({ searchParams }: { searchParams: Promi
           <EmptyState icon={Tag} title="Pas encore de formule" text="Ajoutez vos offres avec leur prix : elles apparaîtront sur la page Tarifs du site." action={<ButtonLink href="/tarifs/nouveau">Créer une formule</ButtonLink>} />
         </Card>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <>
+        <ViewToggle base="/tarifs" table={table} />
+        {table ? (
+          <Card className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">Formules et tarifs</caption>
+                <thead className="border-b border-[#ebe5d8] text-[13px] text-ink/60">
+                  <tr>
+                    <th scope="col" className="px-5 py-3 font-bold">Formule</th>
+                    <th scope="col" className="px-3 py-3 font-bold">Prix</th>
+                    <th scope="col" className="hidden px-3 py-3 font-bold lg:table-cell">Durée</th>
+                    <th scope="col" className="hidden px-5 py-3 font-bold sm:table-cell">État</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#f0ebe0]">
+                  {items.map((o) => {
+                    const promo = activePromo(o, "fr");
+                    return (
+                      <tr key={o.id} className={cn("group relative transition hover:bg-[#faf6ec]", !o.published && "text-ink/60")}>
+                        <td className="px-5 py-3.5">
+                          <span className="flex items-center gap-3">
+                            <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", o.highlighted ? "bg-brand-500 text-ink" : "bg-brand-100 text-brand-800")}>
+                              <ServiceIcon name={o.icon} className="size-[18px]" aria-hidden />
+                            </span>
+                            <span className="min-w-0">
+                              <Link href={`/tarifs/${o.id}`} className="font-bold text-ink after:absolute after:inset-0 hover:underline">
+                                {o.titleFr}
+                              </Link>
+                              <span className="block text-xs text-ink/55">{categoryLabel(o.category)}</span>
+                            </span>
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3.5">
+                          {promo ? (
+                            <span className="flex items-center gap-2">
+                              <span className="font-extrabold text-cinnabar-700">{o.promoPriceFr}</span>
+                              <span className="text-xs text-ink/50 line-through">{o.priceFr}</span>
+                            </span>
+                          ) : (
+                            <span className="font-extrabold text-ink">{o.priceFr}</span>
+                          )}
+                          {o.priceNoteFr && <span className="block text-xs text-ink/55">{o.priceNoteFr}</span>}
+                        </td>
+                        <td className="hidden px-3 py-3.5 text-ink/65 lg:table-cell">{o.durationFr || <span className="text-ink/30">—</span>}</td>
+                        <td className="hidden px-5 py-3.5 sm:table-cell">
+                          <span className="flex flex-wrap gap-1.5">
+                            {!o.published && <Badge>Masquée</Badge>}
+                            {o.highlighted && <Badge tone="dark">Mise en avant</Badge>}
+                            {o.showOnHome && o.published && <Badge tone="gold">Accueil</Badge>}
+                            {o.badgeFr && <Badge tone="gold">{o.badgeFr}</Badge>}
+                            {promo && <Badge tone="red">{promo.percent ? `−${promo.percent} %` : "Promo"}</Badge>}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {items.map((o) => (
             <li key={o.id}>
               <Link
@@ -85,6 +149,8 @@ export default async function OffersList({ searchParams }: { searchParams: Promi
             </li>
           ))}
         </ul>
+        )}
+        </>
       )}
     </>
   );

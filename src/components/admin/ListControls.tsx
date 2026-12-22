@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { LayoutGrid, Rows3, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonCls, inputCls } from "./ui-classes";
 
@@ -24,6 +24,38 @@ export function FilterTabs({ tabs, current }: { tabs: { key: string; label: stri
                 {t.count !== undefined && (
                   <span className={cn("rounded-full px-1.5 text-[11px] leading-5", on ? "bg-brand-500 text-ink" : "bg-ink/10")}>{t.count}</span>
                 )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/** Choix d'affichage Cartes / Tableau (lien ?vue=tableau : fonctionne sans JS, gardé au rechargement) */
+export function ViewToggle({ base, table }: { base: string; table: boolean }) {
+  const opts = [
+    { key: false, label: "Cartes", href: base, icon: LayoutGrid },
+    { key: true, label: "Tableau", href: `${base}?vue=tableau`, icon: Rows3 },
+  ];
+  return (
+    <nav aria-label="Affichage" className="mb-5">
+      <ul className="inline-flex gap-1 rounded-2xl bg-ink/[0.05] p-1.5">
+        {opts.map((o) => {
+          const on = o.key === table;
+          return (
+            <li key={o.label}>
+              <Link
+                href={o.href}
+                aria-current={on ? "page" : undefined}
+                className={cn(
+                  "flex min-h-9 items-center gap-2 rounded-xl px-3.5 text-sm font-bold transition",
+                  on ? "bg-white text-ink shadow-sm" : "text-ink/60 hover:text-ink",
+                )}
+              >
+                <o.icon className={cn("size-4", on ? "text-brand-700" : "text-ink/45")} aria-hidden />
+                {o.label}
               </Link>
             </li>
           );
