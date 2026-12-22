@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { RealisationForm } from "@/components/admin/RealisationForm";
 import { PageHeader } from "@/components/admin/ui";
@@ -23,7 +24,7 @@ export default async function EditRealisation({ params, searchParams }: { params
       <PageHeader
         back={{ href: "/realisations", label: "Réalisations" }}
         title={item ? item.titleFr : "Nouvelle réalisation"}
-        description={item ? <a href={`${site}/realisations/${item.slug}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 hover:underline">Voir sur le site ↗</a> : "Remplissez les deux langues : le site est bilingue."}
+        description={item ? <a href={`${site}/realisations/${item.slug}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 hover:underline">Voir sur le site <ArrowUpRight className="inline size-4" aria-hidden /></a> : "Remplissez les deux langues : le site est bilingue."}
       />
       {cree && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">Réalisation créée et publiée sur le site.</p>}
       <RealisationForm item={item ?? undefined} services={services} />

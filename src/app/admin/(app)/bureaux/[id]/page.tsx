@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { ArrowUpRight, Trash2 } from "lucide-react";
 import { deleteOfficeAction, saveOfficeAction } from "@/actions/admin/content";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { ConfirmAction } from "@/components/admin/Confirm";
@@ -42,7 +42,7 @@ export default async function EditOffice({ params, searchParams }: { params: Pro
         <FormSection title="Position sur la carte" description="Dans Google Maps ou OpenStreetMap, clic droit sur le lieu exact → copiez les deux nombres.">
           <TextField name="latitude" label="Latitude" inputMode="decimal" defaultValue={o?.latitude} placeholder="4.0536" />
           <TextField name="longitude" label="Longitude" inputMode="decimal" defaultValue={o?.longitude} placeholder="9.7072" />
-          {osm && <a href={osm} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand-700 hover:underline sm:col-span-2">Vérifier la position sur OpenStreetMap ↗</a>}
+          {osm && <a href={osm} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand-700 hover:underline sm:col-span-2">Vérifier la position sur OpenStreetMap <ArrowUpRight className="inline size-4" aria-hidden /></a>}
         </FormSection>
         <FormSection title="Affichage">
           <TextField name="order" label="Ordre" type="number" defaultValue={o?.order ?? 0} />

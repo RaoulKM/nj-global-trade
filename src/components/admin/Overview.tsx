@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Inbox, Mail, MessageCircle, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, Hand, Inbox, Mail, MessageCircle, PartyPopper, Sparkles, Trophy } from "lucide-react";
 import { Kpi } from "@/components/admin/Kpi";
 import { Funnel } from "@/components/admin/Funnel";
 import { TrendLine } from "@/components/admin/TrendLine";
@@ -170,7 +170,8 @@ export async function Overview({ searchParams }: { searchParams: Promise<{ inter
             <p className="text-sm font-semibold text-brand-800 first-letter:uppercase">{today}</p>
             <h1 className="mt-2 text-[30px] font-extrabold leading-[1.1] tracking-[-0.025em] text-ink sm:text-[40px]">
               {hello}
-              {me} 👋
+              {me}{" "}
+              <Hand className="inline size-8 -translate-y-1 -rotate-12 text-brand-600 sm:size-9" strokeWidth={2} aria-hidden />
             </h1>
             <p className="mt-3 text-[17px] leading-relaxed text-ink/75">
               {waitingTotal === 0 ? (
@@ -246,7 +247,9 @@ export async function Overview({ searchParams }: { searchParams: Promise<{ inter
             />
             {waiting.length === 0 ? (
               <div className="flex items-center gap-4 px-5 pb-6 pt-2">
-                <span className="flex size-12 items-center justify-center rounded-full bg-emerald-50 text-2xl" aria-hidden>🎉</span>
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700" aria-hidden>
+                  <PartyPopper className="size-5" />
+                </span>
                 <p className="text-[15px] text-ink/70">Personne n&apos;attend. Toutes les demandes et tous les messages ont été ouverts.</p>
               </div>
             ) : (
@@ -395,8 +398,8 @@ export async function Overview({ searchParams }: { searchParams: Promise<{ inter
             </Card>
           )}
 
-          <p className="px-2 text-[13px] text-ink/60">
-            📬 {subs} abonné{subs > 1 ? "s" : ""} à la newsletter{subsNew > 0 ? `, dont ${subsNew} ce mois-ci` : ""}.{" "}
+          <p className="flex flex-wrap items-center gap-x-1.5 px-2 text-[13px] text-ink/60">
+            <Mail className="size-4 text-ink/50" aria-hidden /> {subs} abonné{subs > 1 ? "s" : ""} à la newsletter{subsNew > 0 ? `, dont ${subsNew} ce mois-ci` : ""}.{" "}
             <Link href="/newsletter" className="font-bold text-brand-700 hover:underline">Voir la liste</Link>
           </p>
         </div>

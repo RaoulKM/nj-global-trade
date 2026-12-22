@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, Plus } from "lucide-react";
+import { Clock, Plus, Tag } from "lucide-react";
 import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { requireUser } from "@/lib/admin/session";
@@ -32,7 +32,7 @@ export default async function OffersList({ searchParams }: { searchParams: Promi
       {supprime && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">Formule supprimée.</p>}
       {items.length === 0 ? (
         <Card>
-          <EmptyState emoji="🏷️" title="Pas encore de formule" text="Ajoutez vos offres avec leur prix : elles apparaîtront sur la page Tarifs du site." action={<ButtonLink href="/tarifs/nouveau">Créer une formule</ButtonLink>} />
+          <EmptyState icon={Tag} title="Pas encore de formule" text="Ajoutez vos offres avec leur prix : elles apparaîtront sur la page Tarifs du site." action={<ButtonLink href="/tarifs/nouveau">Créer une formule</ButtonLink>} />
         </Card>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

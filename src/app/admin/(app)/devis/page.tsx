@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, Paperclip } from "lucide-react";
+import { Download, Inbox, Paperclip, SearchX } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { FilterTabs, Pager, SearchBox } from "@/components/admin/ListControls";
 import { Avatar, Badge, ButtonLink, Card, EmptyState, PageHeader, countryLabel, relativeFr } from "@/components/admin/ui";
@@ -91,7 +91,7 @@ export default async function DevisList({ searchParams }: { searchParams: Promis
       <Card>
         {items.length === 0 ? (
           <EmptyState
-            emoji={q || status || sp.moi || sp.qualifie ? "🔎" : "📭"}
+            icon={q || status || sp.moi || sp.qualifie ? SearchX : Inbox}
             title={q || status || sp.moi || sp.qualifie ? "Aucune demande ne correspond" : "Pas encore de demande"}
             text={q || status ? "Modifiez la recherche ou les filtres." : "Les demandes envoyées depuis le formulaire de devis du site apparaîtront ici."}
             action={q || status ? <ButtonLink href="/devis" variant="secondary">Tout afficher</ButtonLink> : undefined}

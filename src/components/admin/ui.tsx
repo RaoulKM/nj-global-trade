@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Inbox, type LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { countryName } from "@/lib/countries";
 import { cn } from "@/lib/utils";
@@ -80,11 +81,11 @@ export function Badge({ tone = "neutral", children, className }: { tone?: Tone; 
   );
 }
 
-export function EmptyState({ title, text, action, emoji = "🌤️" }: { title: string; text?: string; action?: ReactNode; emoji?: string }) {
+export function EmptyState({ title, text, action, icon: Icon = Inbox }: { title: string; text?: string; action?: ReactNode; icon?: LucideIcon }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      <span className="mb-4 flex size-16 items-center justify-center rounded-full bg-brand-100 text-3xl ring-8 ring-brand-50" aria-hidden>
-        {emoji}
+      <span className="mb-4 flex size-16 items-center justify-center rounded-full bg-brand-100 text-brand-800 ring-8 ring-brand-50" aria-hidden>
+        <Icon className="size-7" strokeWidth={1.75} />
       </span>
       <p className="font-bold text-ink">{title}</p>
       {text && <p className="mt-1 max-w-sm text-sm text-ink/65">{text}</p>}
