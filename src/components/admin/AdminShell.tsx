@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   Briefcase,
+  ChevronRight,
   ExternalLink,
   Globe2,
   HelpCircle,
@@ -84,6 +86,20 @@ export function AdminShell({ user, counts, siteUrl, children }: Props) {
   ];
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+
+  // Fil d'Ariane : rubrique › page › (nouveau | détail)
+  const all = groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g.title })));
+  const current = all.filter((i) => isActive(i.href)).sort((a, b) => b.href.length - a.href.length)[0];
+  const crumbs: { label: string; href?: string }[] = isActive("/compte")
+    ? [{ label: "Mon compte" }]
+    : current
+      ? [
+          ...(current.group ? [{ label: current.group }] : []),
+          { label: current.label, href: pathname === current.href ? undefined : current.href },
+          ...(pathname === current.href ? [] : [{ label: pathname.endsWith("/nouveau") ? "Nouveau" : "Détail" }]),
+        ]
+      : [];
+  const waiting = counts.devis + counts.messages;
 
   const nav = (
     <nav aria-label="Navigation du dashboard" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
@@ -180,21 +196,67 @@ export function AdminShell({ user, counts, siteUrl, children }: Props) {
         {footer}
       </aside>
 
-      {/* Barre du haut (mobile / tablette) */}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#ebe5d8] bg-[#fffdf8]/95 px-4 backdrop-blur lg:hidden">
-        <Link href="/" aria-label="Accueil du tableau de bord">
-          <Image src="/images/logo.webp" alt="" width={520} height={243} className="h-9 w-auto" />
-        </Link>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Ouvrir le menu"
-          aria-expanded={open}
-          className="relative flex size-11 items-center justify-center rounded-xl bg-[#f3eee3] text-ink"
-        >
-          <Menu className="size-5" />
-          {counts.devis + counts.messages > 0 && <span className="absolute right-2 top-2 size-2.5 rounded-full bg-cinnabar-500" aria-hidden />}
-        </button>
+      {/* Barre de navigation du haut (toutes tailles) */}
+      <header className="sticky top-0 z-30 border-b border-[#ebe5d8] bg-[#fffdf8]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 w-full max-w-[100rem] items-center gap-3 px-4 sm:px-6 lg:px-10">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Ouvrir le menu"
+            aria-expanded={open}
+            className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f3eee3] text-ink transition hover:bg-[#ebe5d8] lg:hidden"
+          >
+            <Menu className="size-5" />
+          </button>
+          <Link href="/" aria-label="Accueil du tableau de bord" className="shrink-0 lg:hidden">
+            <Image src="/images/logo.webp" alt="" width={520} height={243} className="h-8 w-auto" />
+          </Link>
+
+          <nav aria-label="Fil d'Ariane" className="hidden min-w-0 flex-1 sm:block">
+            <ol className="flex items-center gap-1.5 text-sm">
+              {crumbs.map((c, i) => {
+                const last = i === crumbs.length - 1;
+                return (
+                  <li key={i} className="flex min-w-0 items-center gap-1.5">
+                    {i > 0 && <ChevronRight className="size-3.5 shrink-0 text-ink/30" aria-hidden />}
+                    {c.href ? (
+                      <Link href={c.href} className="truncate font-semibold text-ink/60 transition hover:text-ink">{c.label}</Link>
+                    ) : (
+                      <span aria-current={last ? "page" : undefined} className={cn("truncate", last ? "font-bold text-ink" : "font-semibold text-ink/45")}>{c.label}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <a
+              href={siteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden min-h-10 items-center gap-2 rounded-xl px-3 text-[13px] font-bold text-ink/70 transition hover:bg-[#f3eee3] hover:text-ink md:inline-flex"
+            >
+              <ExternalLink className="size-4" aria-hidden /> Voir le site
+            </a>
+            <Link
+              href={counts.devis > 0 || counts.messages === 0 ? "/devis" : "/messages"}
+              aria-label={waiting > 0 ? `${waiting} demande(s) ou message(s) non lu(s)` : "Aucune nouveauté"}
+              className="relative flex size-10 items-center justify-center rounded-xl text-ink/70 transition hover:bg-[#f3eee3] hover:text-ink"
+            >
+              <Bell className="size-[18px]" aria-hidden />
+              {waiting > 0 && (
+                <span className="absolute right-1 top-1 min-w-[18px] rounded-full bg-cinnabar-700 px-1 text-center text-[10px] font-extrabold leading-[18px] text-white ring-2 ring-[#fffdf8]" aria-hidden>
+                  {waiting > 99 ? "99+" : waiting}
+                </span>
+              )}
+            </Link>
+            <Link href="/compte" aria-label="Mon compte" className="flex items-center gap-2.5 rounded-xl p-1 transition hover:bg-[#f3eee3] sm:pr-3">
+              <Avatar name={user.name} size="sm" />
+              <span className="hidden text-[13px] font-bold text-ink xl:block">{user.name}</span>
+            </Link>
+          </div>
+        </div>
       </header>
 
       {open && (

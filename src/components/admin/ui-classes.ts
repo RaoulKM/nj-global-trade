@@ -16,4 +16,4 @@ export const buttonCls = (variant: Variant = "primary", size: "md" | "sm" = "md"
 
 
 export const inputCls =
-  "block w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-[15px] text-ink shadow-[0_1px_0_rgb(0_0_0/0.03)] outline-none transition placeholder:text-ink/35 focus:border-brand-600 focus:ring-4 focus:ring-brand-500/25 disabled:bg-neutral-100 aria-[invalid=true]:border-cinnabar-500";
+  "block min-h-11 w-full rounded-xl border border-[#e3dccb] bg-[#fffdf8] px-3.5 py-2.5 text-[15px] text-ink shadow-[inset_0_1px_2px_rgb(60_40_0/0.04)] outline-none transition placeholder:text-ink/35 hover:border-ink/25 focus:border-brand-600 focus:bg-white focus:ring-4 focus:ring-brand-500/20 disabled:bg-neutral-100 aria-[invalid=true]:border-cinnabar-500";

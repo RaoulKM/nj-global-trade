@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Overview } from "@/components/admin/Overview";
+import { OverviewSkeleton } from "@/components/admin/Skeletons";
 import AppLayout from "./(app)/layout";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
@@ -12,7 +14,9 @@ export const dynamic = "force-dynamic";
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ interdit?: string }> }) {
   return (
     <AppLayout>
-      <Overview searchParams={searchParams} />
+      <Suspense fallback={<OverviewSkeleton />}>
+        <Overview searchParams={searchParams} />
+      </Suspense>
     </AppLayout>
   );
 }
