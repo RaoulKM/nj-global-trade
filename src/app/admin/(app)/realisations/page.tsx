@@ -83,7 +83,7 @@ export default async function Realisations({ searchParams }: { searchParams: Pro
             </div>
           </Card>
         ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {items.map((r) => (
             <li key={r.id}>
               <Link href={`/realisations/${r.id}`} className="group block overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md">

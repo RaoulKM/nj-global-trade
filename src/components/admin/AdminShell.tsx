@@ -213,7 +213,7 @@ export function AdminShell({ user, counts, siteUrl, children }: Props) {
         </div>
       )}
 
-      <main id="contenu" className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+      <main id="contenu" className="mx-auto w-full max-w-[100rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
         {children}
       </main>
     </div>
