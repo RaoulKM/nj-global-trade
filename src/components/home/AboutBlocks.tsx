@@ -46,7 +46,7 @@ export async function AboutSection() {
   return (
     <section className="relative overflow-hidden bg-cream pb-24 pt-28 sm:pb-32 sm:pt-36" aria-labelledby="about-title">
       {/* 环球 = "le monde" en filigrane */}
-      <BrushText text="环球" vertical className="pointer-events-none absolute -left-4 top-24 hidden h-[70%] text-ink/[0.04] lg:block" />
+      <BrushText text="环球" vertical className="pointer-events-none absolute -left-3 top-24 h-72 text-ink/[0.04] lg:-left-4 lg:h-[70%]" />
 
       <div className="container-site relative grid gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
         <div>

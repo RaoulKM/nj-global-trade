@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders, Big_Shoulders_Stencil, Manrope } from "next/font/google";
+import { Big_Shoulders, Big_Shoulders_Stencil, Kaushan_Script, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -37,6 +37,15 @@ const stencil = Big_Shoulders_Stencil({
   display: "swap",
   preload: false,
   adjustFontFallback: false,
+});
+
+// Signature calligraphiée (pied de page) — non bloquant
+const callig = Kaushan_Script({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-callig",
+  display: "swap",
+  preload: false,
 });
 
 type Props = {
@@ -91,7 +100,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     // suppressHydrationWarning : la classe "js" est ajoutée avant React (script ci-dessous)
-    <html lang={locale} className={`${manrope.variable} ${shoulders.variable} ${stencil.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${manrope.variable} ${shoulders.variable} ${stencil.variable} ${callig.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: JS_FLAG_SCRIPT }} />
       </head>

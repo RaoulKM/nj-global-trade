@@ -84,6 +84,10 @@
   h1, h2, h3, h4 {
     @apply font-bold text-ink;
   }
+  /* Curseur main sur tout ce qui se clique */
+  button:not(:disabled), [role="button"], [role="switch"], label[for], summary, select {
+    cursor: pointer;
+  }
   ::selection {
     @apply bg-brand-500 text-ink;
   }
@@ -349,10 +353,14 @@
   from { transform: translate3d(0, -100%, 0); }
   to { transform: none; }
 }
+/* Fondu seul (pas de transform : il décalerait les éléments fixed de la page) */
 @keyframes page-in {
-  from { opacity: 0.001; transform: translate3d(0, 8px, 0); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
+/* Rechargement / navigation complète : fondu enchaîné natif (Chrome, Edge, Safari 18+) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
 @keyframes pop {
   0% { transform: scale(0); }
   70% { transform: scale(1.12); }
@@ -375,7 +383,7 @@
 .anim-card { animation: card-in 1.1s var(--ease-out-expo) both; animation-delay: var(--delay, 0s); transform: rotate(var(--r, 0deg)); }
 .anim-stamp { animation: stamp 0.7s var(--ease-out-expo) both; animation-delay: var(--delay, 1.3s); transform: rotate(-12deg); }
 .anim-header { animation: header-in 0.7s var(--ease-out-expo) both; }
-.anim-page { animation: page-in 0.4s var(--ease-out-expo) both; }
+.anim-page { animation: page-in 0.35s ease-out both; }
 .anim-pop { animation: pop 0.6s var(--ease-out-expo) both; animation-delay: var(--delay, 1.4s); }
 .anim-progress { transform-origin: left; animation: progress-in 2.2s var(--ease-out-expo) both; animation-delay: var(--delay, 1s); transform: scaleX(var(--p, 1)); }
 .anim-blink { animation: blink 1.4s ease-in-out infinite; }
@@ -446,22 +454,6 @@ html.lenis, html.lenis body { height: auto; }
 .nav-progress[data-state="done"] { opacity: 0; transform: scaleX(1); transition: transform 0.2s ease, opacity 0.35s ease 0.15s; }
 @keyframes nav-load { 0% { transform: scaleX(0); } 10% { transform: scaleX(0.35); } 100% { transform: scaleX(0.92); } }
 
-/* ---------- Changement de langue : rideau doré ---------- */
-body::after {
-  content: attr(data-lang-to);
-  position: fixed; inset: 0; z-index: 200;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-shoulders), sans-serif; font-weight: 900;
-  font-size: clamp(5rem, 22vw, 16rem); letter-spacing: 0.02em; color: var(--color-ink);
-  background: linear-gradient(135deg, #f9d84a, #f7ca0f 45%, #e0b000);
-  clip-path: inset(100% 0 0 0); visibility: hidden; pointer-events: none;
-}
-html.lang-out body::after { visibility: visible; pointer-events: auto; cursor: progress; animation: lang-cover 0.32s var(--ease-out-expo) forwards; }
-html.lang-in body::after { visibility: visible; animation: lang-uncover 0.65s var(--ease-out-expo) forwards; }
-@keyframes lang-cover { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes lang-uncover { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
-html.lite body::after { transition: none; }
-html.lite.lang-out body::after, html.lite.lang-in body::after { animation-duration: 0.12s; }
 
 /* ---------- Carte intégrée (modal agence) ---------- */
 .map-dialog[open] { animation: map-in 0.35s var(--ease-out-expo) both; }

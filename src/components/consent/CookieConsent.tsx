@@ -53,23 +53,23 @@ export function CookieConsent() {
           role="dialog"
           aria-modal="false"
           aria-labelledby={titleId}
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 40 }}
+          exit={{ opacity: 0, y: 16 }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-xl rounded-3xl border border-white/10 bg-ink/95 p-5 text-white shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:bottom-5 sm:left-5 sm:right-auto sm:p-6"
+          className="fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-lg rounded-2xl border border-line/70 bg-white/90 p-4 text-ink shadow-[0_10px_30px_-18px_rgb(60_50_20/0.3)] backdrop-blur-xl sm:bottom-4"
           data-lenis-prevent
         >
-          <div className="flex items-start gap-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-500 text-ink">
-              <Cookie className="size-5" aria-hidden />
+          <div className="flex items-start gap-3">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-500/15 text-brand-700">
+              <Cookie className="size-4" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="display text-2xl text-white">{t("title")}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-white/75">
+              <h2 id={titleId} className="text-sm font-bold text-ink">{t("title")}</h2>
+              <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">
                 {t.rich("text", {
                   link: (c) => (
-                    <Link href="/cookies" className="underline decoration-brand-500 underline-offset-2 hover:text-white">
+                    <Link href="/cookies" className="underline decoration-brand-500 decoration-2 underline-offset-2 hover:text-ink">
                       {c}
                     </Link>
                   ),
@@ -81,7 +81,7 @@ export function CookieConsent() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t("close")}
-                className="-mr-1 -mt-1 flex size-10 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10"
+                className="-mr-2 -mt-2 flex size-10 shrink-0 items-center justify-center rounded-full text-ink-subtle hover:bg-ink/5"
               >
                 <X className="size-5" />
               </button>
@@ -90,14 +90,14 @@ export function CookieConsent() {
 
           {details && (
             <ul className="mt-5 space-y-3">
-              <li className="rounded-2xl bg-white/[0.05] p-4">
+              <li className="rounded-xl bg-white p-4 ring-1 ring-line/70">
                 <div className="flex items-center justify-between gap-4">
                   <p className="font-bold">{t("essentialTitle")}</p>
-                  <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/80">{t("alwaysOn")}</span>
+                  <span className="rounded-full bg-cream-dark px-3 py-1 text-xs font-semibold text-ink-muted">{t("alwaysOn")}</span>
                 </div>
-                <p className="mt-1 text-sm text-white/70">{t("essentialText")}</p>
+                <p className="mt-1 text-sm text-ink-muted">{t("essentialText")}</p>
               </li>
-              <li className="rounded-2xl bg-white/[0.05] p-4">
+              <li className="rounded-xl bg-white p-4 ring-1 ring-line/70">
                 <div className="flex items-center justify-between gap-4">
                   <label htmlFor={switchId} className="font-bold">{t("analyticsTitle")}</label>
                   <button
@@ -108,7 +108,7 @@ export function CookieConsent() {
                     onClick={() => setAnalytics((a) => !a)}
                     className={cn(
                       "relative h-7 w-12 shrink-0 rounded-full transition-colors",
-                      analytics ? "bg-brand-500" : "bg-white/20",
+                      analytics ? "bg-brand-500" : "bg-line",
                     )}
                   >
                     <span
@@ -119,25 +119,25 @@ export function CookieConsent() {
                     />
                   </button>
                 </div>
-                <p className="mt-1 text-sm text-white/70">{t("analyticsText")}</p>
+                <p className="mt-1 text-sm text-ink-muted">{t("analyticsText")}</p>
               </li>
             </ul>
           )}
 
-          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+          <div className="mt-3 flex flex-wrap items-center gap-2 pl-10">
             {details ? (
-              <button type="button" onClick={() => choose(analytics)} className="btn-gold min-h-11 flex-1 rounded-xl px-5 text-sm font-extrabold">
+              <button type="button" onClick={() => choose(analytics)} className="min-h-9 rounded-full bg-ink px-4 text-[13px] font-bold text-white transition hover:bg-ink-700">
                 {t("save")}
               </button>
             ) : (
               <>
-                <button type="button" onClick={() => choose(true)} className="btn-gold min-h-11 flex-1 rounded-xl px-5 text-sm font-extrabold">
+                <button type="button" onClick={() => choose(true)} className="min-h-9 rounded-full bg-ink px-4 text-[13px] font-bold text-white transition hover:bg-ink-700">
                   {t("acceptAll")}
                 </button>
                 <button
                   type="button"
                   onClick={() => choose(false)}
-                  className="min-h-11 flex-1 rounded-xl border border-white/25 px-5 text-sm font-bold transition hover:bg-white/10"
+                  className="min-h-9 rounded-full border border-line bg-white px-4 text-[13px] font-bold text-ink transition hover:border-ink/30"
                 >
                   {t("rejectAll")}
                 </button>
@@ -147,7 +147,7 @@ export function CookieConsent() {
               <button
                 type="button"
                 onClick={() => setDetails(true)}
-                className="min-h-11 rounded-xl px-4 text-sm font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline"
+                className="min-h-9 rounded-full px-2 text-[13px] font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline"
               >
                 {t("customize")}
               </button>

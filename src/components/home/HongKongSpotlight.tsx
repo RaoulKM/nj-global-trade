@@ -34,7 +34,7 @@ export async function HongKongSpotlight() {
             <div className="pointer-events-none absolute -right-32 -top-32 size-[30rem] rounded-full bg-[radial-gradient(closest-side,rgb(247_202_15/0.2),transparent)]" aria-hidden />
             <div className="pointer-events-none absolute -bottom-40 -left-24 size-[26rem] rounded-full bg-[radial-gradient(closest-side,rgb(226_65_46/0.16),transparent)]" aria-hidden />
             {/* 香港 = Hong Kong */}
-            <BrushText text="香港" className="pointer-events-none absolute -bottom-6 right-4 hidden h-48 text-brand-500/[0.07] md:block lg:h-64" />
+            <BrushText text="香港" className="pointer-events-none absolute -bottom-4 right-2 h-32 text-brand-500/[0.07] md:-bottom-6 md:right-4 md:h-48 lg:h-64" />
 
             <div className="relative grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-center">
               <div>

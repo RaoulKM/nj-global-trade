@@ -122,7 +122,7 @@ export function PageHero({
       <svg className="pointer-events-none absolute inset-x-0 bottom-6 h-24 w-full opacity-30" viewBox="0 0 1440 100" preserveAspectRatio="none" fill="none" aria-hidden>
         <path d="M0 80C300 20 600 90 900 40S1300 10 1440 50" stroke="#f7ca0f" strokeWidth="1.5" className="route-dash" />
       </svg>
-      <BrushText text="门户" className="pointer-events-none absolute -right-4 top-24 hidden h-56 text-brand-500/[0.06] lg:block" />
+      <BrushText text="门户" className="pointer-events-none absolute -right-4 top-24 h-36 text-brand-500/[0.07] sm:h-56 lg:text-brand-500/[0.06]" />
 
       <div className="container-site relative z-10">
         {crumbs && (

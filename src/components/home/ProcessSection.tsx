@@ -9,8 +9,8 @@ import type { ProcessStepData } from "@/lib/data";
 import { cn, tr } from "@/lib/utils";
 
 const ROW = 176; // hauteur d'une étape (px)
-const LEFT = 0.4; // position des cercles impairs (part de la largeur)
-const RIGHT = 0.6; // position des cercles pairs
+const LEFT = 0.36; // position des cercles impairs (part de la largeur)
+const RIGHT = 0.64; // position des cercles pairs
 
 /** Zigzag adouci passant par chaque cercle (coordonnées en pixels réels → pinceau non déformé) */
 function zigzagPath(width: number, count: number) {
@@ -34,6 +34,7 @@ export function ProcessSection({ steps }: { steps: ProcessStepData[] }) {
   const pathRef = useRef<SVGPathElement>(null);
   const shipRef = useRef<SVGGElement>(null);
   const [width, setWidth] = useState(0);
+  const [reached, setReached] = useState(0); // nombre d'étapes déjà atteintes par le bateau
   const height = steps.length * ROW;
 
   // Largeur réelle du conteneur (le tracé est recalculé, jamais étiré)
@@ -60,13 +61,17 @@ export function ProcessSection({ steps }: { steps: ProcessStepData[] }) {
     const p = path.getPointAtLength(at);
     const q = path.getPointAtLength(Math.min(len, at + 2));
     const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
-    ship.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${angle})`);
+    // Vers la gauche, on retourne la coque pour que le bateau reste à l'endroit
+    const flip = Math.abs(angle) > 90 ? " scale(1 -1)" : "";
+    ship.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${angle})${flip}`);
+    const n = steps.filter((_, i) => i * ROW + ROW / 2 <= p.y + 12).length;
+    setReached((r) => (r === n ? r : n));
   });
 
   return (
     <section id="process" className="relative overflow-hidden bg-cream py-24 sm:py-32" aria-labelledby="process-title">
       {/* 丝路 = "route de la soie" */}
-      <BrushText text="丝路" vertical className="pointer-events-none absolute right-2 top-40 hidden h-[60%] text-ink/[0.045] lg:block" />
+      <BrushText text="丝路" vertical className="pointer-events-none absolute -right-2 top-40 h-72 text-ink/[0.045] lg:right-2 lg:h-[60%]" />
 
       <div className="container-site relative">
         <Reveal className="mx-auto max-w-3xl text-center">
@@ -85,7 +90,7 @@ export function ProcessSection({ steps }: { steps: ProcessStepData[] }) {
                 {/* Bords irréguliers d'un trait de pinceau */}
                 <filter id="brush-edge" x="-5%" y="-5%" width="110%" height="110%">
                   <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="3" result="t" />
-                  <feDisplacementMap in="SourceGraphic" in2="t" scale="9" xChannelSelector="R" yChannelSelector="G" />
+                  <feDisplacementMap in="SourceGraphic" in2="t" scale="4" xChannelSelector="R" yChannelSelector="G" />
                 </filter>
                 <linearGradient id="brush-gold" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" stopColor="#fbe27a" />
@@ -93,14 +98,15 @@ export function ProcessSection({ steps }: { steps: ProcessStepData[] }) {
                   <stop offset="1" stopColor="#d9ad0c" />
                 </linearGradient>
               </defs>
-              {/* Trait de fond crème (comme la maquette) */}
-              <path d={d} stroke="#f3ecd2" strokeWidth="34" strokeLinecap="round" filter="url(#brush-edge)" data-brush-filter="" />
+              {/* Route maritime : bande douce + pointillés */}
+              <path d={d} stroke="#f0eddf" strokeWidth="30" strokeLinecap="round" />
+              <path d={d} stroke="#0a0a0a" strokeOpacity="0.18" strokeWidth="2" strokeLinecap="round" strokeDasharray="1 11" />
               {/* Trait or qui se peint au scroll */}
               <m.path
                 ref={pathRef}
                 d={d}
                 stroke="url(#brush-gold)"
-                strokeWidth="16"
+                strokeWidth="12"
                 strokeLinecap="round"
                 filter="url(#brush-edge)"
                 data-brush-filter=""
@@ -108,16 +114,25 @@ export function ProcessSection({ steps }: { steps: ProcessStepData[] }) {
               />
               {/* Stries "pinceau sec" */}
               <m.path d={d} stroke="#fff" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="18 7 4 9" style={{ pathLength: progress }} />
-              {/* Porte-conteneurs */}
-              <g ref={shipRef} transform={`translate(${width / 2} 0)`}>
-                <g transform="translate(-26 -14)">
-                  <path d="M2 18 L50 18 L44 28 L8 28 Z" fill="#0a0a0a" />
-                  <rect x="10" y="10" width="8" height="8" fill="#e2412e" />
-                  <rect x="19" y="10" width="8" height="8" fill="#f7ca0f" />
-                  <rect x="28" y="10" width="8" height="8" fill="#0a0a0a" />
-                  <rect x="15" y="3" width="8" height="7" fill="#f7ca0f" />
-                  <rect x="24" y="3" width="8" height="7" fill="#e2412e" />
-                  <rect x="38" y="6" width="6" height="12" fill="#0a0a0a" />
+              {/* Porte-conteneurs (proue vers +x) */}
+              <g ref={shipRef} transform={`translate(${width / 2} 0) rotate(90)`}>
+                <g style={{ filter: "drop-shadow(0 4px 4px rgb(60 50 20 / 0.3))" }}>
+                  {/* Sillage */}
+                  <path d="M-30 8 Q-46 3 -62 7 M-30 14 Q-48 19 -64 14" stroke="#0a0a0a" strokeOpacity="0.28" strokeWidth="2" strokeLinecap="round" />
+                  {/* Conteneurs */}
+                  <rect x="-20" y="-6" width="9" height="10" rx="1" fill="#e2412e" />
+                  <rect x="-10" y="-6" width="9" height="10" rx="1" fill="#f7ca0f" />
+                  <rect x="0" y="-6" width="9" height="10" rx="1" fill="#fbf8ef" stroke="#0a0a0a" strokeWidth="1" />
+                  <rect x="10" y="-6" width="9" height="10" rx="1" fill="#e2412e" />
+                  <rect x="-15" y="-14" width="9" height="8" rx="1" fill="#f7ca0f" />
+                  <rect x="-5" y="-14" width="9" height="8" rx="1" fill="#e2412e" />
+                  <rect x="5" y="-14" width="9" height="8" rx="1" fill="#f7ca0f" />
+                  {/* Passerelle */}
+                  <rect x="-29" y="-15" width="8" height="19" rx="1.5" fill="#fff" stroke="#0a0a0a" strokeWidth="1.5" />
+                  <path d="M-27 -10 H-23" stroke="#0a0a0a" strokeWidth="1.5" />
+                  {/* Coque */}
+                  <path d="M-32 4 H24 Q33 4 31 9 L26 18 H-27 Q-32 18 -32 13 Z" fill="#0a0a0a" />
+                  <path d="M-31 14 H28" stroke="#e2412e" strokeWidth="2.5" />
                 </g>
               </g>
             </svg>
@@ -132,8 +147,15 @@ export function ProcessSection({ steps }: { steps: ProcessStepData[] }) {
                   {/* Cercle numéroté */}
                   <div className="absolute top-1/2 z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%` }}>
                     <Reveal scale={0.3} direction="none">
-                      <span className="relative flex size-[5.75rem] items-center justify-center rounded-full bg-gradient-to-br from-brand-300 via-brand-500 to-brand-600 shadow-[0_15px_35px_-12px_rgb(192_157_11/0.9)] ring-[6px] ring-cream">
-                        <span className="stencil text-[2.6rem] leading-none text-ink">{String(step.number).padStart(2, "0")}</span>
+                      <span
+                        className={cn(
+                          "relative flex size-[5.75rem] items-center justify-center rounded-full ring-[6px] ring-cream transition-all duration-500",
+                          i < reached
+                            ? "scale-100 bg-gradient-to-br from-brand-300 via-brand-500 to-brand-600 shadow-[0_15px_35px_-12px_rgb(192_157_11/0.9)]"
+                            : "scale-90 bg-white shadow-[0_10px_25px_-15px_rgb(60_50_20/0.4)] outline-2 -outline-offset-8 outline-dashed outline-line",
+                        )}
+                      >
+                        <span className={cn("stencil text-[2.6rem] leading-none transition-colors duration-500", i < reached ? "text-ink" : "text-ink/30")}>{String(step.number).padStart(2, "0")}</span>
                         {(i === 0 || i === steps.length - 1) && (
                           <span className="absolute -right-1 -top-1 size-5 rounded-full bg-cinnabar-500 ring-4 ring-cream" aria-hidden />
                         )}
@@ -144,13 +166,13 @@ export function ProcessSection({ steps }: { steps: ProcessStepData[] }) {
                   {/* Texte */}
                   <div
                     className={cn("absolute top-1/2 -translate-y-1/2", left ? "text-right" : "text-left")}
-                    style={left ? { right: `${100 - x + 6}%`, width: "30%" } : { left: `${x + 6}%`, width: "30%" }}
+                    style={left ? { right: `${100 - x + 5}%`, width: `${x - 5}%` } : { left: `${x + 5}%`, width: `${95 - x}%` }}
                   >
                     <Reveal direction={left ? "right" : "left"} distance={40} delay={0.1}>
                       <p className="stencil text-sm text-cinnabar-700">
                         {t("step")} {String(step.number).padStart(2, "0")}
                       </p>
-                      <h3 className="display mt-1 text-[2.1rem] leading-none text-ink">{tr(step, "title", locale)}</h3>
+                      <h3 className="display mt-1 text-[clamp(1.6rem,2.4vw,2.25rem)] leading-none text-ink [overflow-wrap:anywhere]">{tr(step, "title", locale)}</h3>
                       <p className="mt-3 text-[15px] leading-relaxed text-ink-muted">{tr(step, "description", locale)}</p>
                     </Reveal>
                   </div>

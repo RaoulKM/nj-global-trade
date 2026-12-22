@@ -106,9 +106,14 @@ export async function Footer() {
 
       {/* Signature géante */}
       <div className="relative z-10 overflow-hidden" aria-hidden>
-        <div className="container-site flex items-end justify-between gap-6">
-          <p className="display text-outline whitespace-nowrap text-[clamp(4rem,15vw,15rem)] leading-[0.8]">NJ GLOBAL</p>
-          <BrushText text="中国非洲" className="mb-4 hidden h-14 shrink-0 text-cinnabar-500/80 md:block" />
+        <div className="container-site flex flex-col gap-3 pb-6 pt-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-8">
+          <p className="-rotate-3 whitespace-nowrap bg-gradient-to-r from-brand-300 via-brand-500 to-cinnabar-500 bg-clip-text px-2 pb-3 pt-2 font-[family-name:var(--font-callig)] text-[19vw] leading-[1.05] text-transparent opacity-90 sm:text-[clamp(4rem,11vw,10rem)]">
+            NJ Global
+          </p>
+          <div className="flex items-center gap-3 sm:mb-3 sm:flex-col sm:items-end">
+            <BrushText text="中国非洲" className="h-9 shrink-0 text-cinnabar-500/85 md:h-14" />
+            <span className="h-px flex-1 bg-gradient-to-r from-cinnabar-500/40 to-transparent sm:hidden" />
+          </div>
         </div>
       </div>
 

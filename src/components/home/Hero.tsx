@@ -37,7 +37,7 @@ export async function Hero({ whatsapp, cities, locale }: { whatsapp: string; cit
           <path d="M200 960C380 760 520 640 900 640S1300 760 1480 700" stroke="#fff" strokeWidth="1" strokeDasharray="2 10" />
         </svg>
         {/* 门户 = "portail" — calligraphie géante en filigrane */}
-        <BrushText text="门户" vertical className="absolute -right-6 top-24 hidden h-[78%] text-brand-500/[0.07] lg:block" />
+        <BrushText text="门户" vertical className="pointer-events-none absolute -right-3 top-24 h-72 text-brand-500/[0.08] sm:h-[55%] lg:-right-6 lg:h-[78%] lg:text-brand-500/[0.07]" />
       </div>
 
       <div className="container-site relative z-10 pb-10 pt-32 sm:pt-40 lg:pt-44">
@@ -93,7 +93,7 @@ export async function Hero({ whatsapp, cities, locale }: { whatsapp: string; cit
           {/* ---------- Billet d'expédition ---------- */}
           <div className="relative mx-auto w-full max-w-md lg:max-w-none" role="img" aria-label={t("ticketCaption")}>
             {/* Sceau qui "tamponne" le billet */}
-            <Seal className="anim-stamp absolute -left-6 -top-8 z-20 size-24 drop-shadow-[0_10px_20px_rgb(226_65_46/0.35)] sm:-left-10 sm:size-28" style={v({ "--delay": "1.25s" })} />
+            <Seal className="anim-stamp absolute -left-2 -top-8 z-20 size-20 drop-shadow-[0_10px_20px_rgb(226_65_46/0.35)] sm:-left-6 sm:size-28 lg:-left-10" style={v({ "--delay": "1.25s" })} />
 
             <div
               className="anim-card ticket-notch relative overflow-hidden rounded-[1.75rem] bg-ink-800 shadow-[0_40px_100px_-30px_rgb(0_0_0/0.9)] ring-1 ring-white/10"
@@ -125,18 +125,18 @@ export async function Hero({ whatsapp, cities, locale }: { whatsapp: string; cit
                 <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/70">{t("ticketFrom")}</p>
-                    <p className="stencil mt-1 text-5xl leading-none text-white sm:text-6xl">CAN</p>
+                    <p className="stencil mt-1 text-4xl leading-none text-white min-[375px]:text-5xl sm:text-6xl">CAN</p>
                     <p className="mt-2 flex items-center gap-2 text-sm text-white/75">
                       Guangzhou <BrushText text="中国" className="h-4 text-cinnabar-400" />
                     </p>
                   </div>
-                  <div className="relative mb-9 w-20 sm:w-28">
+                  <div className="relative mb-9 w-10 min-[375px]:w-20 sm:w-28">
                     <div className="h-px w-full border-t border-dashed border-brand-500/60" />
                     <Plane className="absolute -top-2.5 left-0 size-5 rotate-45 text-brand-500 [animation:ticket-fly_4s_ease-in-out_infinite]" />
                   </div>
                   <div className="text-right">
                     <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/70">{t("ticketTo")}</p>
-                    <p className="stencil mt-1 text-5xl leading-none text-gold sm:text-6xl">DLA</p>
+                    <p className="stencil mt-1 text-4xl leading-none text-gold min-[375px]:text-5xl sm:text-6xl">DLA</p>
                     <p className="mt-2 flex items-center justify-end gap-2 text-sm text-white/75">
                       <BrushText text="非洲" className="h-4 text-cinnabar-400" /> Douala
                     </p>

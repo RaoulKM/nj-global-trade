@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { getSettings } from "@/lib/data";
 import { HkPdfLinks } from "@/components/ui/HkPdfLinks";
+import { BrushText } from "@/components/ui/Chinese";
 import { SITE_URL, alternates, localizedPath } from "@/lib/seo";
 import { whatsappLink } from "@/lib/whatsapp";
 import {
@@ -115,6 +116,8 @@ export default async function HongKongPage({ params }: Props) {
           className="pointer-events-none absolute -right-40 -top-40 size-[36rem] rounded-full bg-[radial-gradient(closest-side,rgb(247_202_15/0.16),transparent)]"
           aria-hidden
         />
+        {/* 贸易 = commerce — calligraphie en filigrane (香港 absent du jeu de glyphes) */}
+        <BrushText text="贸易" vertical className="pointer-events-none absolute -right-3 top-28 h-72 text-brand-500/[0.08] sm:h-96 lg:-right-6 lg:h-[75%] lg:text-brand-500/[0.07]" />
         <div className="container-site relative grid items-center gap-14 lg:grid-cols-[1.35fr_1fr]">
           <div className="flex flex-col gap-6">
             <nav
@@ -346,7 +349,7 @@ export default async function HongKongPage({ params }: Props) {
           {/* Aperçu des 3 pages */}
           <Reveal>
             <div className="flex justify-center gap-3.5 sm:gap-5" aria-hidden>
-              <div className="flex h-44 w-32 -rotate-[5deg] flex-col gap-1.5 rounded-md bg-white p-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] ring-1 ring-line">
+              <div className="flex h-28 w-20 min-[375px]:h-36 min-[375px]:w-24 sm:h-44 sm:w-32 -rotate-[5deg] flex-col gap-1.5 rounded-md bg-white p-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] ring-1 ring-line">
                 <span className="h-2 rounded-sm bg-ink" />
                 <span className="h-1.5 w-3/4 bg-brand-500" />
                 <span className="h-1 bg-line" />
@@ -354,14 +357,14 @@ export default async function HongKongPage({ params }: Props) {
                 <span className="h-8 bg-cream" />
                 <span className="h-1 w-2/3 bg-line" />
               </div>
-              <div className="-mt-5 flex h-44 w-32 flex-col gap-1.5 rounded-md bg-white p-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] ring-1 ring-line">
+              <div className="-mt-5 flex h-28 w-20 min-[375px]:h-36 min-[375px]:w-24 sm:h-44 sm:w-32 flex-col gap-1.5 rounded-md bg-white p-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] ring-1 ring-line">
                 <span className="h-2 rounded-sm bg-ink" />
                 <span className="h-1 bg-line" />
                 <span className="h-1 w-4/5 bg-line" />
                 <span className="h-10 bg-cream" />
                 <span className="h-1 bg-line" />
               </div>
-              <div className="flex h-44 w-32 rotate-[5deg] flex-col gap-1.5 rounded-md bg-white p-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] ring-1 ring-line">
+              <div className="flex h-28 w-20 min-[375px]:h-36 min-[375px]:w-24 sm:h-44 sm:w-32 rotate-[5deg] flex-col gap-1.5 rounded-md bg-white p-3 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] ring-1 ring-line">
                 <span className="h-2 rounded-sm bg-ink" />
                 <span className="h-1 bg-line" />
                 <span className="h-6 rounded-sm bg-brand-500" />
